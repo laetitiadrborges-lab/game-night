@@ -74,15 +74,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <script>
 {
 /* ===== CONTENU (réponses marquées « exemple » à remplacer par les vraies) ===== */
-const MOT="LUMIERE"; // mot final d'exemple, 7 lettres
+const MOT="RESCAPÉ", MOTD="RESCAPÉ"; // mot final, 7 lettres
+/* lettre gagnée selon le rang de réussite (1re épreuve réussie = S, 2e = R…), quelle que soit l'épreuve */
+const SEQ=["S","R","P","A","E","C","É"];
 const EP=[
- {t:"Pas si saints",l:"E",a:["7142"],e:["Ils sont dix, mais quatre seulement savent fêter.","Leur première lettre forme une fête, leur jour forme le code secret."],h:["Parmi les dates entourées sur le calendrier, trouve les quatre prénoms dont la première lettre, mise bout à bout, forme le nom d'une fête.","La fête, c'est NOËL : prends les saints en N, O, E puis L, dans cet ordre. Puis regarde quel jour de la semaine ils tombent : lundi vaut 1, dimanche vaut 7."]},
- {t:"Dans le bon ordre",l:"M",a:["4826"],ex:1,e:["Le sapin compte dans cet ordre : or, rouge, argent, vert."],h:["Regarde de très près les boules du sapin : certaines cachent un petit papier.","Un chiffre par couleur. Lis-les dans l'ordre : or, rouge, argent, vert."]},
- {t:"Face à face",l:"R",a:["1881"],e:["Certains messages ne se lisent qu'à soi-même."],h:["Lis les post-its sous un nouvel angle.","Le texte est écrit à l'envers : il faut un miroir pour le lire. Puis fais le calcul."]},
- {t:"Ce qui dit vrai",l:"L",a:["7765"],e:["Quatre objets portent la couleur de l'amour. Chacun vaut le nombre de lettres de son nom. Du plus grand au plus petit."],h:["La couleur de l'amour, c'est le rouge. Oublie les autres couleurs.","Une lampe vaut 5, comme ses 5 lettres. Range les quatre nombres du plus grand au plus petit."]},
- {t:"Il était une fois",l:"U",a:["UADF"],e:["Quatre histoires dorment sur la table. Dans chacune, un héros a vécu ce qui suit. Leurs initiales, dans l'ordre, ouvrent la suite.","1. À son retour, personne ne l'a reconnu, hormis son vieux chien.","2. Un simple caillou lui a offert un trône.","3. Aujourd'hui encore, on donne son nom à ceux qui collectionnent les cœurs.","4. Son plus grand succès est devenu son pire cauchemar."],h:["Chaque phrase parle du héros d'un des quatre livres posés sur la table.","Les héros sont Ulysse, Arthur, Dom Juan et Frankenstein. Remets-les dans l'ordre des phrases et garde leur initiale."]},
- {t:"Après la pluie",l:"I",a:["3815"],e:["Quatre couleurs, quatre chiffres. Range-les comme la lumière après la pluie."],h:["La lumière après la pluie, c'est l'arc-en-ciel : rouge, jaune, vert, bleu.","Quatre cartes Uno sont cachées dans le salon. Lis leur chiffre dans l'ordre rouge, jaune, vert, bleu."]},
- {t:"Dans ma tête",l:"E",q:1,a:["Zinedine Zidane","Zidane"],ex:1,e:["Laëtitia pense à quelqu'un. À toi de découvrir qui.","Envoie-lui tes questions depuis ton téléphone : elle ne répondra que par oui ou par non. Tu as droit à 3 questions, puis tu devras attendre 20 minutes avant les 3 suivantes. Réfléchis bien avant de les envoyer.","Tu peux proposer une réponse toutes les 20 minutes seulement. Écris le prénom et le nom de la personne."],h:[]}
+ {t:"Pas si saints",l:"P",a:["7142"],e:["Ils sont dix, mais quatre seulement savent fêter.","Leur première lettre forme une fête, leur jour forme le code secret."],h:["Parmi les dates entourées sur le calendrier, trouve les quatre prénoms dont la première lettre, mise bout à bout, forme le nom d'une fête.","La fête, c'est NOËL : prends les saints en N, O, E puis L, dans cet ordre. Puis regarde quel jour de la semaine ils tombent : lundi vaut 1, dimanche vaut 7."]},
+ {t:"Dans le bon ordre",l:"E",a:["4826"],ex:1,e:["Le sapin compte dans cet ordre : or, rouge, argent, vert."],h:["Regarde de très près les boules du sapin : certaines cachent un petit papier.","Un chiffre par couleur. Lis-les dans l'ordre : or, rouge, argent, vert."]},
+ {t:"Face à face",l:"A",a:["1881"],e:["Certains messages ne se lisent qu'à soi-même."],h:["Lis les post-its sous un nouvel angle.","Le texte est écrit à l'envers : il faut un miroir pour le lire. Puis fais le calcul."]},
+ {t:"Ce qui dit vrai",l:"S",a:["7765"],e:["Quatre objets portent la couleur de l'amour. Chacun vaut le nombre de lettres de son nom. Du plus grand au plus petit."],h:["La couleur de l'amour, c'est le rouge. Oublie les autres couleurs.","Une lampe vaut 5, comme ses 5 lettres. Range les quatre nombres du plus grand au plus petit."]},
+ {t:"Il était une fois",l:"E",a:["UADF"],e:["Quatre histoires dorment sur la table. Dans chacune, un héros a vécu ce qui suit. Leurs initiales, dans l'ordre, ouvrent la suite.","1. À son retour, personne ne l'a reconnu, hormis son vieux chien.","2. Un simple caillou lui a offert un trône.","3. Aujourd'hui encore, on donne son nom à ceux qui collectionnent les cœurs.","4. Son plus grand succès est devenu son pire cauchemar."],h:["Chaque phrase parle du héros d'un des quatre livres posés sur la table.","Les héros sont Ulysse, Arthur, Dom Juan et Frankenstein. Remets-les dans l'ordre des phrases et garde leur initiale."]},
+ {t:"Après la pluie",l:"R",a:["3815"],e:["Quatre couleurs, quatre chiffres. Range-les comme la lumière après la pluie."],h:["La lumière après la pluie, c'est l'arc-en-ciel : rouge, jaune, vert, bleu.","Quatre cartes Uno sont cachées dans le salon. Lis leur chiffre dans l'ordre rouge, jaune, vert, bleu."]},
+ {t:"Dans ma tête",l:"C",q:1,a:["Teddy Riner","Riner","Teddy"],e:["Laëtitia pense à quelqu'un. À toi de découvrir qui.","Envoie-lui tes questions depuis ton téléphone : elle ne répondra que par oui ou par non. Tu as droit à 3 questions, puis tu devras attendre 20 minutes avant les 3 suivantes. Réfléchis bien avant de les envoyer.","Tu peux proposer une réponse toutes les 20 minutes seulement. Écris le prénom et le nom de la personne."],h:[]}
 ];
 const N=EP.length;
 
@@ -108,7 +110,9 @@ function pens(){return Object.values(S.hint).reduce((a,b)=>a+b,0)}
 function left(){return endTime()-pens()*PEN-Date.now()}
 function clock(){const ms=Math.max(0,left()),h=Math.floor(ms/36e5);return h+" h "+String(Math.floor(ms%36e5/6e4)).padStart(2,"0")}
 function nSolved(){return Object.keys(S.solved).length}
-function letters(){return S.order.map(i=>EP[i].l)}
+/* lettres affichées dans un ordre mélangé (fixe pour chaque joueur), jamais dans l'ordre du mot */
+function letters(){return S.order.map((_,k)=>SEQ[k])}
+function lt(i){const k=S.order.indexOf(i);return k<0?"":SEQ[k]}
 
 /* ===== ÉCRANS ===== */
 function join(){
@@ -127,11 +131,11 @@ function hub(){
  <div class="tiles">${Array.from({length:N},(_,i)=>`<div class="tile${L[i]?" on":""}">${L[i]||"?"}</div>`).join("")}</div>
  <div class="bar"><i style="width:${n/N*100}%"></i></div>
  <div class="grid">${EP.map((p,i)=>{const d=S.solved[i],lk=(S.lock[i]||0)-Date.now();
-  return `<button class="ep${d?" done":lk>0?" lock":""}" data-i="${i}"><span class="n">${i+1}</span><span class="t">${p.t}</span><span class="s" data-lk="${i}">${d?"Résolue · lettre "+p.l:lk>0?"Bloquée "+mmss(lk):"À résoudre"}</span></button>`}).join("")}</div>
+  return `<button class="ep${d?" done":lk>0?" lock":""}" data-i="${i}"><span class="n">${i+1}</span><span class="t">${p.t}</span><span class="s" data-lk="${i}">${d?"Résolue · lettre "+lt(i):lk>0?"Bloquée "+mmss(lk):"À résoudre"}</span></button>`}).join("")}</div>
  <div class="final"><h3>Le mot final</h3><p class="small" style="margin:0">${n<N?`Résous les ${N} épreuves pour pouvoir proposer le mot. Encore ${N-n}.`:"Tu as toutes les lettres. À toi de les remettre dans l'ordre."}</p><button class="btn" id="fn"${n<N?" disabled":""}>Former le mot</button></div>
  ${CFG.prod?"":`<details><summary>Outils de test (prototype)</summary>
   <div class="tools"><label><input type="checkbox" id="tm"${S.test?" checked":""}> Attentes raccourcies (5 s après une erreur, 10 s pour « Dans ma tête »)</label><button id="rs">Tout réinitialiser</button><button id="hv">Ouvrir la console animatrice</button></div><p class="small muted">Pour tester les questions : ouvre cette page dans un 2ᵉ onglet, passe-le en console animatrice, et envoie une question depuis le 1ᵉʳ.</p>
-  <p class="small muted">Réponses d'exemple pour tester. Les vraies seront à remplacer une fois tes indices posés. Mot final d'exemple : <b>${MOT}</b>.</p>
+  <p class="small muted">Réponses pour tester (« exemple » = à adapter chez toi). Mot final : <b>${MOTD}</b>.</p>
   <table>${EP.map((p,i)=>`<tr><td>${i+1}. ${p.t}</td><td><b>${p.a[0]}</b>${p.ex?" <span class='muted'>(exemple)</span>":""}</td></tr>`).join("")}</table>
  </details>`}`;
  app.querySelectorAll(".ep").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;msg="";ask=false;if(!S.open[cur]){S.open[cur]=Date.now();save()}view="ep";draw()});
@@ -147,7 +151,7 @@ function ep(){
  app.innerHTML=`<button class="back" id="bk">← Toutes les épreuves</button>
  <div class="top"><h2 style="margin:0">${cur+1}. ${p.t}</h2></div>
  <div class="enonce">${p.e.map(x=>`<p>${x}</p>`).join("")}</div>
- ${d?`<div class="win"><p class="muted" style="margin:0">Épreuve résolue. Tu as gagné la lettre</p><div class="big">${p.l}</div></div><button class="btn" id="bk2">Retour aux épreuves</button>`:
+ ${d?`<div class="win"><p class="muted" style="margin:0">Épreuve résolue. Tu as gagné la lettre</p><div class="big">${lt(cur)}</div></div><button class="btn" id="bk2">Retour aux épreuves</button>`:
  `<label for="ans" class="small muted">Ta réponse</label><input type="text" id="ans" autocomplete="off" class="${bad?"shake":""}"${lk>0?" disabled":""}>
   <div class="msg ${msg?"ko":""}" id="ms">${lk>0?(p.q?"Mauvaise réponse. Prochaine proposition dans ":"Mauvaise réponse. Réessaie dans ")+mmss(lk):esc(msg)}</div>
   <button class="btn" id="ok"${lk>0?" disabled":""}>Valider</button>`}
@@ -167,7 +171,7 @@ function ep(){
 
 function final(){
  const L=letters(),used=new Set(fin),lk=(S.lock.f||0)-Date.now();
- if(S.won){app.innerHTML=`<div class="win"><p class="muted">Bravo ${esc(S.name)}, tu as trouvé le mot</p><div class="big" style="font-size:52px">${MOT}</div><h2 style="margin-top:16px">Bienvenue en 2027</h2><p class="muted">Mot validé à ${new Date(S.won).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}. Va vite l'annoncer !</p></div><button class="btn alt" id="bk">Retour</button>`;document.getElementById("bk").onclick=()=>{view="hub";draw()};return}
+ if(S.won){app.innerHTML=`<div class="win"><p class="muted">Bravo ${esc(S.name)}, tu as trouvé le mot</p><div class="big" style="font-size:52px">${MOTD}</div><h2 style="margin-top:16px">Bienvenue en 2027</h2><p class="muted">Mot validé à ${new Date(S.won).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}. Va vite l'annoncer !</p></div><button class="btn alt" id="bk">Retour</button>`;document.getElementById("bk").onclick=()=>{view="hub";draw()};return}
  app.innerHTML=`<button class="back" id="bk">← Toutes les épreuves</button><h2>Le mot final</h2>
  <p class="muted">Touche les lettres dans l'ordre pour former le mot.</p>
  <div class="slots">${Array.from({length:N},(_,i)=>`<div class="slot">${fin[i]!=null?L[fin[i]]:""}</div>`).join("")}</div>
