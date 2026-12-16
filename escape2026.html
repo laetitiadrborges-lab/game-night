@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape 2026</title>
+<meta name="claude:search" content="Prototype de l'écran joueur d'un escape game de réveillon, à jouer sur téléphone. Le joueur résout huit épreuves dans l'ordre qu'il veut, gagne une lettre à chaque bonne réponse, puis reconstitue le mot final pour passer en 2027. Ambiance nuit du Nouvel An, noir étoilé, or pailleté et rose vif, avec feux d'artifice, avec chrono, coups de pouce et blocage après une erreur.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d0623;--deep:#07031a;--card:#1c0f3d;--line:#3d2a6e;--ink:#fff6e6;--mut:#c6b8e6;--gold:#ffd36b;--pink:#ff3d8b;--hot:#ff5a5a;--ok:#5ef2c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(90% 45% at 85% 0%,#6a1b6e88,transparent 70%),radial-gradient(80% 40% at 0% 100%,#2b1a8a88,transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,h3{font-family:Shrikhand,"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 10px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 9%,#ffd36b,transparent),radial-gradient(2px 2px at 88% 34%,#fff,transparent),radial-gradient(1px 1px at 30% 62%,#ff9cc6,transparent),radial-gradient(1.5px 1.5px at 55% 80%,#fff,transparent),radial-gradient(1px 1px at 8% 88%,#ffd36b,transparent),radial-gradient(1.5px 1.5px at 45% 30%,#fff,transparent),radial-gradient(1px 1px at 93% 72%,#fff,transparent);animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.45}to{opacity:1}}
+h1{font-size:clamp(44px,13vw,64px);background:linear-gradient(100deg,#ffe9a8,#ffd36b 40%,#ff3d8b);-webkit-background-clip:text;background-clip:text;color:transparent}h2{font-size:32px}h3{font-size:22px}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{width:100%;border:0;border-radius:999px;background:linear-gradient(100deg,#ffd36b,#ff8a5c 55%,#ff3d8b);color:#24062a;box-shadow:0 8px 24px #ff3d8b55;font-weight:800;padding:14px 18px;margin-top:10px}
+.btn.alt{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+input[type=text]{width:100%;font-size:20px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--deep);color:var(--ink);letter-spacing:.08em;text-transform:uppercase}
+.muted{color:var(--mut)}.small{font-size:14px}
+.note{font-size:13px;color:var(--mut);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:14px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.top b{font-weight:800}
+.clock{font-variant-numeric:tabular-nums;background:var(--deep);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;color:var(--gold);white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:10px 0 6px}
+.tile{aspect-ratio:3/4;border-radius:10px;border:1.5px dashed var(--line);display:grid;place-items:center;font:26px Shrikhand,serif;color:var(--mut)}
+.tile.on{border:0;background:linear-gradient(160deg,#fff1b8,#ffc93c 50%,#e8a21b);color:#3a0f2e;box-shadow:0 0 18px #ffd36b88}
+.bar{height:8px;border-radius:9px;background:var(--deep);overflow:hidden;margin:4px 0 18px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd36b,#ff3d8b);border-radius:9px;transition:width .5s}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ep{position:relative;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between}
+.ep .n{font:30px Shrikhand,serif;color:var(--gold);line-height:1}
+.ep .t{font-weight:800;font-size:15px;line-height:1.2}
+.ep .s{font-size:13px;color:var(--mut)}
+.ep.done{background:linear-gradient(150deg,#3a0f4f,#1c0f3d);border-color:var(--pink);box-shadow:0 0 16px #ff3d8b44}.ep.done .n{color:var(--pink)}.ep.done .s{color:var(--ok)}
+.ep.lock .s{color:var(--hot)}
+.final{margin-top:16px;border-radius:18px;padding:18px;background:linear-gradient(150deg,#5a1a6e,#1c0f3d 70%);border:1px solid var(--gold);box-shadow:0 0 24px #ffd36b33}
+.enonce{background:#fff6e6;color:#2a1240;border-top:5px solid var(--pink);border-radius:16px;padding:18px;font-size:17px;line-height:1.55;margin:12px 0 16px;box-shadow:0 12px 30px #0007}
+.enonce p{margin:0 0 8px}.enonce p:last-child{margin:0}
+.hint{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--deep)}
+.hint.wait{color:var(--mut);font-size:14px}
+.msg{margin:10px 0;font-weight:800}.msg.ko{color:var(--hot)}
+.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.win{text-align:center;padding:26px 16px;border-radius:20px;background:radial-gradient(circle at 50% 0%,#6a1b6e,var(--card) 70%);border:1px solid var(--pink);margin:14px 0}
+.big{font:96px/1.1 Shrikhand,serif;background:linear-gradient(100deg,#ffe9a8,#ffd36b,#ff3d8b);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .6s}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:12px 0}
+.slot{aspect-ratio:3/4;border-radius:10px;border:2px solid var(--gold);display:grid;place-items:center;font:24px Shrikhand,serif;background:var(--deep);color:var(--gold)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.pick button{width:48px;height:60px;border-radius:10px;border:0;font:24px Shrikhand,serif;background:linear-gradient(160deg,#fff1b8,#ffc93c 50%,#e8a21b);color:#3a0f2e}
+.pick button[disabled]{opacity:.2}
+.back{background:none;border:0;color:var(--gold);font-weight:800;padding:0;margin-bottom:8px}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:44px;display:flex;align-items:center}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mut)}
+.tools label{display:flex;gap:8px;align-items:center;min-height:44px}
+.tools button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:6px 12px}
+.ql{list-style:none;padding:0;margin:8px 0;counter-reset:q}.ql li{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--deep)}.ql b{white-space:nowrap;font-size:14px}.ql b.oui{color:var(--ok)}.ql b.non{color:var(--hot)}.ql b.wait{color:var(--mut);font-weight:600}
+.qh{border:1px solid var(--pink);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}.qh p{margin:4px 0 0;font-size:18px}.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;border-bottom:1px solid var(--line)}
+</style>
+<main id="app"><h1>Escape 2026</h1><p class="muted">Chargement…</p></main>
+<div class="conf" id="conf"></div>
+<script>
+{
+/* ===== CONTENU (réponses marquées « exemple » à remplacer par les vraies) ===== */
+const MOT="LUMIERE"; // mot final d'exemple, 7 lettres
+const EP=[
+ {t:"Pas si saints",l:"E",a:["7142"],e:["Ils sont dix, mais quatre seulement savent fêter.","Leur première lettre forme une fête, leur jour forme le code secret."],h:["Parmi les dates entourées sur le calendrier, trouve les quatre prénoms dont la première lettre, mise bout à bout, forme le nom d'une fête.","La fête, c'est NOËL : prends les saints en N, O, E puis L, dans cet ordre. Puis regarde quel jour de la semaine ils tombent : lundi vaut 1, dimanche vaut 7."]},
+ {t:"Dans le bon ordre",l:"M",a:["4826"],ex:1,e:["Le sapin compte dans cet ordre : or, rouge, argent, vert."],h:["Regarde de très près les boules du sapin : certaines cachent un petit papier.","Un chiffre par couleur. Lis-les dans l'ordre : or, rouge, argent, vert."]},
+ {t:"Face à face",l:"R",a:["1881"],e:["Certains messages ne se lisent qu'à soi-même."],h:["Lis les post-its sous un nouvel angle.","Le texte est écrit à l'envers : il faut un miroir pour le lire. Puis fais le calcul."]},
+ {t:"Ce qui dit vrai",l:"L",a:["7765"],e:["Quatre objets portent la couleur de l'amour. Chacun vaut le nombre de lettres de son nom. Du plus grand au plus petit."],h:["La couleur de l'amour, c'est le rouge. Oublie les autres couleurs.","Une lampe vaut 5, comme ses 5 lettres. Range les quatre nombres du plus grand au plus petit."]},
+ {t:"Il était une fois",l:"U",a:["UADF"],e:["Quatre histoires dorment sur la table. Dans chacune, un héros a vécu ce qui suit. Leurs initiales, dans l'ordre, ouvrent la suite.","1. À son retour, personne ne l'a reconnu, hormis son vieux chien.","2. Un simple caillou lui a offert un trône.","3. Aujourd'hui encore, on donne son nom à ceux qui collectionnent les cœurs.","4. Son plus grand succès est devenu son pire cauchemar."],h:["Chaque phrase parle du héros d'un des quatre livres posés sur la table.","Les héros sont Ulysse, Arthur, Dom Juan et Frankenstein. Remets-les dans l'ordre des phrases et garde leur initiale."]},
+ {t:"Après la pluie",l:"I",a:["3815"],e:["Quatre couleurs, quatre chiffres. Range-les comme la lumière après la pluie."],h:["La lumière après la pluie, c'est l'arc-en-ciel : rouge, jaune, vert, bleu.","Quatre cartes Uno sont cachées dans le salon. Lis leur chiffre dans l'ordre rouge, jaune, vert, bleu."]},
+ {t:"Dans ma tête",l:"E",q:1,a:["Zinedine Zidane","Zidane"],ex:1,e:["Laëtitia pense à quelqu'un. À toi de découvrir qui.","Envoie-lui tes questions depuis ton téléphone : elle ne répondra que par oui ou par non. Tu as droit à 3 questions, puis tu devras attendre 20 minutes avant les 3 suivantes. Réfléchis bien avant de les envoyer.","Tu peux proposer une réponse toutes les 20 minutes seulement. Écris le prénom et le nom de la personne."],h:[]}
+];
+const N=EP.length;
+
+/* ===== ÉTAT ===== */
+/* ===== RÉGLAGES =====
+   fb : adresse de la base Firebase (vide = prototype, les questions restent dans le navigateur).
+   prod : true = version de la soirée (pas d'outils de test). */
+const CFG={fb:"https://game-night-94933-default-rtdb.europe-west1.firebasedatabase.app",prod:true};
+const HOST="#animatrice-7k2q"; // lien secret de la console animatrice
+const K="escape2027";
+let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+S.solved=S.solved||{};S.lock=S.lock||{};S.open=S.open||{};S.order=S.order||[];S.hint=S.hint||{};if(S.v!==2){S={name:S.name,test:S.test,solved:{},lock:{},open:{},order:[],hint:{},v:2}};if(S.test==null)S.test=true;if(CFG.prod)S.test=false;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const PEN=20*60e3, LOCK=()=>S.test?5e3:60e3, QW=()=>S.test?10e3:20*60e3;
+const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mmss=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1e3);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const app=document.getElementById("app");
+let view="hub",cur=0,fin=[],msg="",bad=false,ask=false;
+
+function endTime(){const d=new Date();d.setHours(23,0,0,0);if(Date.now()>d)d.setDate(d.getDate()+1);return d}
+function pens(){return Object.values(S.hint).reduce((a,b)=>a+b,0)}
+function left(){return endTime()-pens()*PEN-Date.now()}
+function clock(){const ms=Math.max(0,left()),h=Math.floor(ms/36e5);return h+" h "+String(Math.floor(ms%36e5/6e4)).padStart(2,"0")}
+function nSolved(){return Object.keys(S.solved).length}
+function letters(){return S.order.map(i=>EP[i].l)}
+
+/* ===== ÉCRANS ===== */
+function join(){
+ app.innerHTML=`<h1>Escape 2026</h1><p><b>Le but : gagner les 7 épreuves cachées dans ce salon pour passer en 2027.</b></p><p class="muted">Chaque épreuve réussie te donne une lettre. Réunis les 7 lettres, trouve le mot final, et passe en 2027 avant tout le monde.</p>
+ <label for="nm" class="small muted">Ton prénom</label><input type="text" id="nm" maxlength="20" autocomplete="given-name" style="text-transform:none;letter-spacing:0">
+ <button class="btn" id="go">Entrer dans le jeu</button>
+ <div class="note"><b>Les règles.</b> Chacun pour soi. Chaque épreuve est accessible dès le début, dans l'ordre que tu veux. Interdit de déplacer, d'emporter ou d'abîmer un indice. Une mauvaise réponse bloque l'épreuve 1 minute. Tu as jusqu'à 23 h, et chaque coup de pouce te retire 20 minutes.</div>`;
+ const go=()=>{const v=document.getElementById("nm").value.trim();if(v){S.name=v;save();draw()}};
+ document.getElementById("go").onclick=go;document.getElementById("nm").onkeydown=e=>{if(e.key==="Enter")go()};
+}
+
+function hub(){
+ const L=letters(),n=nSolved();
+ app.innerHTML=`<div class="top"><div>Joueur : <b>${esc(S.name)}</b></div><div class="clock" id="ck">Reste ${clock()}</div></div>
+ <h2>Tes lettres</h2>
+ <div class="tiles">${Array.from({length:N},(_,i)=>`<div class="tile${L[i]?" on":""}">${L[i]||"?"}</div>`).join("")}</div>
+ <div class="bar"><i style="width:${n/N*100}%"></i></div>
+ <div class="grid">${EP.map((p,i)=>{const d=S.solved[i],lk=(S.lock[i]||0)-Date.now();
+  return `<button class="ep${d?" done":lk>0?" lock":""}" data-i="${i}"><span class="n">${i+1}</span><span class="t">${p.t}</span><span class="s" data-lk="${i}">${d?"Résolue · lettre "+p.l:lk>0?"Bloquée "+mmss(lk):"À résoudre"}</span></button>`}).join("")}</div>
+ <div class="final"><h3>Le mot final</h3><p class="small" style="margin:0">${n<N?`Résous les ${N} épreuves pour pouvoir proposer le mot. Encore ${N-n}.`:"Tu as toutes les lettres. À toi de les remettre dans l'ordre."}</p><button class="btn" id="fn"${n<N?" disabled":""}>Former le mot</button></div>
+ ${CFG.prod?"":`<details><summary>Outils de test (prototype)</summary>
+  <div class="tools"><label><input type="checkbox" id="tm"${S.test?" checked":""}> Attentes raccourcies (5 s après une erreur, 10 s pour « Dans ma tête »)</label><button id="rs">Tout réinitialiser</button><button id="hv">Ouvrir la console animatrice</button></div><p class="small muted">Pour tester les questions : ouvre cette page dans un 2ᵉ onglet, passe-le en console animatrice, et envoie une question depuis le 1ᵉʳ.</p>
+  <p class="small muted">Réponses d'exemple pour tester. Les vraies seront à remplacer une fois tes indices posés. Mot final d'exemple : <b>${MOT}</b>.</p>
+  <table>${EP.map((p,i)=>`<tr><td>${i+1}. ${p.t}</td><td><b>${p.a[0]}</b>${p.ex?" <span class='muted'>(exemple)</span>":""}</td></tr>`).join("")}</table>
+ </details>`}`;
+ app.querySelectorAll(".ep").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;msg="";ask=false;if(!S.open[cur]){S.open[cur]=Date.now();save()}view="ep";draw()});
+ document.getElementById("fn").onclick=()=>{fin=[];msg="";view="final";draw()};
+ if(!CFG.prod){document.getElementById("tm").onchange=e=>{S.test=e.target.checked;save()};
+ document.getElementById("hv").onclick=()=>{location.hash=HOST.slice(1)};
+ document.getElementById("rs").onclick=()=>{S={test:S.test,solved:{},lock:{},open:{},order:[],hint:{},name:S.name,pid:S.pid,v:2};save();clearQs();view="hub";draw()};}
+}
+
+function ep(){
+ const p=EP[cur],d=S.solved[cur],lk=(S.lock[cur]||0)-Date.now(),since=Date.now()-(S.open[cur]||Date.now());
+ const nh=S.hint[cur]||0,hints=p.h.slice(0,nh).map((h,k)=>`<div class="hint"><b>Coup de pouce ${k+1}.</b> ${h}</div>`).join("")+(!d&&nh<p.h.length?(ask?`<div class="hint"><b>Sûr ?</b> Ce coup de pouce retire 20 minutes à ton temps de jeu.<button class="btn" id="hy">Oui, je prends le coup de pouce</button><button class="btn alt" id="hn">Non, je continue seul</button></div>`:`<button class="btn alt" id="ha">Prendre un coup de pouce (−20 min)</button>`):"");
+ app.innerHTML=`<button class="back" id="bk">← Toutes les épreuves</button>
+ <div class="top"><h2 style="margin:0">${cur+1}. ${p.t}</h2></div>
+ <div class="enonce">${p.e.map(x=>`<p>${x}</p>`).join("")}</div>
+ ${d?`<div class="win"><p class="muted" style="margin:0">Épreuve résolue. Tu as gagné la lettre</p><div class="big">${p.l}</div></div><button class="btn" id="bk2">Retour aux épreuves</button>`:
+ `<label for="ans" class="small muted">Ta réponse</label><input type="text" id="ans" autocomplete="off" class="${bad?"shake":""}"${lk>0?" disabled":""}>
+  <div class="msg ${msg?"ko":""}" id="ms">${lk>0?(p.q?"Mauvaise réponse. Prochaine proposition dans ":"Mauvaise réponse. Réessaie dans ")+mmss(lk):esc(msg)}</div>
+  <button class="btn" id="ok"${lk>0?" disabled":""}>Valider</button>`}
+ ${p.q?qBlock(d):""}
+ ${!p.h.length||(d&&!nh)?"":`<h3 style="margin-top:22px">Besoin d'aide ?</h3>${hints}`}`;
+ const qb=document.getElementById("qb");if(qb)qb.onclick=sendQ;const qt=document.getElementById("qt");if(qt){qt.oninput=()=>{qDraft=qt.value};qt.onkeydown=e=>{if(e.key==="Enter")sendQ()}}
+ const hbind=()=>{const a=document.getElementById("ha"),y=document.getElementById("hy"),n=document.getElementById("hn");if(a)a.onclick=()=>{ask=true;draw()};if(y)y.onclick=()=>{S.hint[cur]=nh+1;ask=false;save();draw()};if(n)n.onclick=()=>{ask=false;draw()}};hbind();
+ bad=false;
+ const back=()=>{view="hub";draw()};
+ document.getElementById("bk").onclick=back;if(d){document.getElementById("bk2").onclick=back;return}
+ const inp=document.getElementById("ans");
+ const go=()=>{const v=norm(inp.value);if(!v)return;
+  if(p.a.some(a=>norm(a)===v)){S.solved[cur]=Date.now();S.order.push(cur);save();confetti(40);msg="";draw()}
+  else{S.lock[cur]=Date.now()+(p.q?QW():LOCK());save();msg="";bad=true;draw()}};
+ document.getElementById("ok").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
+}
+
+function final(){
+ const L=letters(),used=new Set(fin),lk=(S.lock.f||0)-Date.now();
+ if(S.won){app.innerHTML=`<div class="win"><p class="muted">Bravo ${esc(S.name)}, tu as trouvé le mot</p><div class="big" style="font-size:52px">${MOT}</div><h2 style="margin-top:16px">Bienvenue en 2027</h2><p class="muted">Mot validé à ${new Date(S.won).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}. Va vite l'annoncer !</p></div><button class="btn alt" id="bk">Retour</button>`;document.getElementById("bk").onclick=()=>{view="hub";draw()};return}
+ app.innerHTML=`<button class="back" id="bk">← Toutes les épreuves</button><h2>Le mot final</h2>
+ <p class="muted">Touche les lettres dans l'ordre pour former le mot.</p>
+ <div class="slots">${Array.from({length:N},(_,i)=>`<div class="slot">${fin[i]!=null?L[fin[i]]:""}</div>`).join("")}</div>
+ <div class="pick">${L.map((x,i)=>`<button data-i="${i}"${used.has(i)?" disabled":""} aria-label="Lettre ${x}">${x}</button>`).join("")}</div>
+ <div class="msg ko" id="ms">${lk>0?"Ce n'est pas le bon mot. Réessaie dans "+mmss(lk):""}</div>
+ <button class="btn alt" id="del"${fin.length?"":" disabled"}>Effacer la dernière lettre</button>
+ <button class="btn" id="ok"${fin.length<N||lk>0?" disabled":""}>Passer en 2027</button>`;
+ document.getElementById("bk").onclick=()=>{view="hub";draw()};
+ app.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>{if(fin.length<N){fin.push(+b.dataset.i);draw()}});
+ document.getElementById("del").onclick=()=>{fin.pop();draw()};
+ document.getElementById("ok").onclick=()=>{const w=fin.map(i=>L[i]).join("");
+  if(w===MOT){S.won=Date.now();save();confetti(140)}else{S.lock.f=Date.now()+LOCK();fin=[];save()}draw()};
+}
+
+function confetti(n){const c=document.getElementById("conf"),col=["#ffd36b","#ff3d8b","#5ef2c4","#fff6e6","#b48cff"];
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ c.innerHTML=Array.from({length:n},()=>`<i style="left:${Math.random()*100}%;background:${col[Math.random()*5|0]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s"></i>`).join("");
+ setTimeout(()=>c.innerHTML="",4200)}
+
+function draw(){if(location.hash===HOST)return host();if(!S.name)return join();if(!S.won&&left()<=0){app.innerHTML=`<div class="win"><h2>Temps écoulé</h2><p class="muted">Tu restes bloqué en 2026… Tu avais trouvé ${nSolved()} lettre${nSolved()>1?"s":""} sur ${N}.</p></div>`;return}if(view==="ep")return ep();if(view==="final")return final();hub()}
+
+/* rafraîchit chronos, blocages et coups de pouce sans toucher à la saisie */
+setInterval(()=>{
+ const ck=document.getElementById("ck");if(ck)ck.textContent="Reste "+clock();if(S.name&&!S.won&&left()<=0&&view!=="over"){view="over";draw();return}
+ if(view==="hub"){app.querySelectorAll("[data-lk]").forEach(s=>{const i=+s.dataset.lk;if(S.solved[i])return;const lk=(S.lock[i]||0)-Date.now();s.textContent=lk>0?"Bloquée "+mmss(lk):"À résoudre";s.parentNode.classList.toggle("lock",lk>0)})}
+ if(view==="ep"&&!S.solved[cur]){const lk=(S.lock[cur]||0)-Date.now(),ms=document.getElementById("ms"),inp=document.getElementById("ans");
+  const qc=document.getElementById("qc");if(qc){const r=(S.qa||0)-Date.now();if(r>0)qc.textContent=mmss(r);else{draw();return}}
+  if(lk>0&&ms)ms.textContent=(EP[cur].q?"Mauvaise réponse. Prochaine proposition dans ":"Mauvaise réponse. Réessaie dans ")+mmss(lk);
+  else if(inp&&inp.disabled){draw();return}
+  }
+ if(view==="final"&&!S.won){const lk=(S.lock.f||0)-Date.now(),ms=document.getElementById("ms");if(ms&&lk>0)ms.textContent="Ce n'est pas le bon mot. Réessaie dans "+mmss(lk);else if(ms&&ms.textContent&&lk<=0)draw()}
+},1000);
+
+/* ===== QUESTIONS À L'ANIMATRICE =====
+   Prototype : les questions passent par le stockage du navigateur (vue joueur et vue animatrice dans deux onglets).
+   Sur le site, elles passeront par la base Firebase, comme les autres jeux. */
+const RK="escape2026-room";
+let RM={};
+function localQs(){try{return JSON.parse(localStorage.getItem(RK))||{}}catch(e){return {}}}
+function qsAll(){const o=CFG.fb?RM:localQs();return Object.values(o||{})}
+function room(){return {qs:qsAll()}}
+function putQ(q){if(CFG.fb){RM[q.id]=q;fetch(CFG.fb+"/escape2026/qs/"+q.id+".json",{method:"PUT",body:JSON.stringify(q)}).catch(()=>{})}else{const o=localQs();o[q.id]=q;try{localStorage.setItem(RK,JSON.stringify(o))}catch(e){}}}
+function clearQs(){if(CFG.fb){RM={};fetch(CFG.fb+"/escape2026/qs.json",{method:"DELETE"}).catch(()=>{})}else{try{localStorage.removeItem(RK)}catch(e){}}}
+function pull(){if(!CFG.fb)return;fetch(CFG.fb+"/escape2026/qs.json").then(r=>r.json()).then(d=>{RM=d||{}}).catch(()=>{})}
+pull();setInterval(pull,2000);
+if(!S.pid){S.pid=Math.random().toString(36).slice(2,9);save()}
+let qDraft="",roomKey=JSON.stringify(room());
+function myQs(){return room().qs.filter(q=>q.pid===S.pid)}
+function sendQ(){const t=document.getElementById("qt"),v=(t?t.value:"").trim();if(!v)return;
+ if((S.qa||0)>Date.now())return;
+ putQ({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),pid:S.pid,name:S.name,q:v.slice(0,140),t:Date.now(),a:null});
+ S.qn=(S.qn||0)+1;if(S.qn>=3){S.qn=0;S.qa=Date.now()+QW()}save();qDraft="";roomKey=JSON.stringify(room());draw()}
+function qBlock(done){
+ const qs=myQs(),wait=(S.qa||0)-Date.now(),left3=3-(S.qn||0);
+ const list=qs.length?`<ol class="ql">${qs.map(q=>`<li><span>${esc(q.q)}</span><b class="${q.a?q.a:"wait"}">${q.a==="oui"?"Oui":q.a==="non"?"Non":"En attente…"}</b></li>`).join("")}</ol>`:`<p class="small muted">Tu n'as encore posé aucune question.</p>`;
+ const form=done?"":wait>0?`<div class="hint wait">Tu as posé tes 3 questions. Prochaines questions dans <b id="qc">${mmss(wait)}</b></div>`:
+  `<label for="qt" class="small muted">Ta question à Laëtitia (${left3} restante${left3>1?"s":""} avant la pause de 20 min)</label><input type="text" id="qt" maxlength="140" value="${esc(qDraft)}" placeholder="Est-ce une femme ?" style="text-transform:none;letter-spacing:0;font-size:17px"><button class="btn alt" id="qb">Envoyer à Laëtitia</button>`;
+ return `<h3 style="margin-top:22px">Tes questions</h3>${list}${form}`}
+function host(){
+ const r=room(),pend=r.qs.filter(q=>!q.a).sort((a,b)=>a.t-b.t),done=r.qs.filter(q=>q.a).sort((a,b)=>b.t-a.t),who=EP.find(p=>p.q).a[0];
+ app.innerHTML=`<div class="top"><div><b>Console animatrice</b></div><a href="#" id="hx" class="small" style="color:var(--gold)">Vue joueur</a></div>
+ <h2>Dans ma tête</h2><p class="small muted">La personne mystère : <b style="color:var(--gold)">${esc(who)}</b></p>
+ <h3>À répondre (${pend.length})</h3>
+ ${pend.length?pend.map(q=>`<div class="qh"><div class="small muted">${esc(q.name)} · ${new Date(q.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</div><p>${esc(q.q)}</p><div class="yn"><button class="btn" data-a="oui" data-id="${q.id}">Oui</button><button class="btn alt" data-a="non" data-id="${q.id}">Non</button></div></div>`).join(""):`<p class="small muted">Aucune question en attente.</p>`}
+ <h3 style="margin-top:22px">Déjà répondu</h3>
+ ${done.length?`<ol class="ql">${done.map(q=>`<li><span><span class="small muted">${esc(q.name)} :</span> ${esc(q.q)}</span><b class="${q.a}">${q.a==="oui"?"Oui":"Non"}</b></li>`).join("")}</ol>`:`<p class="small muted">Rien pour l'instant.</p>`}
+ <button class="btn alt" id="clr" style="margin-top:28px">Effacer toutes les questions (avant la soirée)</button>`;
+ app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const q=room().qs.find(x=>x.id===b.dataset.id);if(q){q.a=b.dataset.a;putQ(q);roomKey=JSON.stringify(room())}draw()});
+ const cl=document.getElementById("clr");if(cl)cl.onclick=()=>{if(cl.dataset.c){clearQs();roomKey="";draw()}else{cl.dataset.c=1;cl.textContent="Sûre ? Toucher encore pour tout effacer"}};
+ document.getElementById("hx").onclick=e=>{e.preventDefault();history.replaceState(null,"",location.pathname+location.search);draw()};
+}
+window.addEventListener("hashchange",draw);
+/* rafraîchit quand une question ou une réponse arrive */
+setInterval(()=>{const k=JSON.stringify(room());if(k===roomKey)return;roomKey=k;
+ const a=document.activeElement;if(a&&a.id==="qt"){qDraft=a.value;return}
+ if(location.hash===HOST||(view==="ep"&&EP[cur].q)){const inp=document.getElementById("ans"),v=inp?inp.value:"";draw();const n=document.getElementById("ans");if(n)n.value=v}},800);
+
+draw();
+}
+</script>
+</body>
+</html>
