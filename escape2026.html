@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escape 2026</title>
 <meta name="claude:search" content="Prototype de l'écran joueur d'un escape game de réveillon, à jouer sur téléphone. Le joueur résout huit épreuves dans l'ordre qu'il veut, gagne une lettre à chaque bonne réponse, puis reconstitue le mot final pour passer en 2027. Ambiance nuit du Nouvel An, noir étoilé, or pailleté et rose vif, avec feux d'artifice, avec chrono, coups de pouce et blocage après une erreur.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Manrope:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0d0623;--deep:#07031a;--card:#1c0f3d;--line:#3d2a6e;--ink:#fff6e6;--mut:#c6b8e6;--gold:#ffd36b;--pink:#ff3d8b;--hot:#ff5a5a;--ok:#5ef2c4}
@@ -74,17 +75,16 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <script>
 {
 /* ===== CONTENU (réponses marquées « exemple » à remplacer par les vraies) ===== */
-const MOT="RESCAPÉ", MOTD="RESCAPÉ"; // mot final, 7 lettres
+const MOT="ÉVADÉS", MOTD="ÉVADÉS"; // mot final, 7 lettres
 /* lettre gagnée selon le rang de réussite (1re épreuve réussie = S, 2e = R…), quelle que soit l'épreuve */
-const SEQ=["S","R","P","A","E","C","É"];
+const SEQ=["S","A","É","D","V","É"];
 const EP=[
  {t:"Pas si saints",l:"P",a:["7142"],e:["Ils sont dix, mais quatre seulement savent fêter.","Leur première lettre forme une fête, leur jour forme le code secret."],h:["Parmi les dates entourées sur le calendrier, trouve les quatre prénoms dont la première lettre, mise bout à bout, forme le nom d'une fête.","La fête, c'est NOËL : prends les saints en N, O, E puis L, dans cet ordre. Puis regarde quel jour de la semaine ils tombent : lundi vaut 1, dimanche vaut 7."]},
- {t:"Dans le bon ordre",l:"E",a:["4826"],ex:1,e:["Le sapin compte dans cet ordre : or, rouge, argent, vert."],h:["Regarde de très près les boules du sapin : certaines cachent un petit papier.","Un chiffre par couleur. Lis-les dans l'ordre : or, rouge, argent, vert."]},
+ {t:"Dans le bon ordre",l:"E",a:["4826"],e:["Il porte un habit spécialement pour les fêtes, et il compte de cette façon : l'aube, le ciel, la lune, puis le vent."],h:["L'aube est rose, le ciel bleu, la lune argentée et le vent transparent. Un chiffre par boule, dans cet ordre.","Regarde de très près les boules du sapin : certaines cachent un petit papier."]},
  {t:"Face à face",l:"A",a:["1881"],e:["Certains messages ne se lisent qu'à soi-même."],h:["Lis les post-its sous un nouvel angle.","Le texte est écrit à l'envers : il faut un miroir pour le lire. Puis fais le calcul."]},
- {t:"Ce qui dit vrai",l:"S",a:["7765"],e:["Quatre objets portent la couleur de l'amour. Chacun vaut le nombre de lettres de son nom. Du plus grand au plus petit."],h:["La couleur de l'amour, c'est le rouge. Oublie les autres couleurs.","Une lampe vaut 5, comme ses 5 lettres. Range les quatre nombres du plus grand au plus petit."]},
+ {t:"Ce qui dit vrai",l:"S",a:["10655","6554"],e:["Quatre objets portent la couleur du soleil. Chacun vaut le nombre de lettres de son nom. Du plus grand au plus petit."],h:["Trouve les gommettes.","Un vase vaudrait 4, comme ses 4 lettres. Range les quatre nombres du plus grand au plus petit."]},
  {t:"Il était une fois",l:"E",a:["UADF"],e:["Quatre histoires dorment sur la table. Dans chacune, un héros a vécu ce qui suit. Leurs initiales, dans l'ordre, ouvrent la suite.","1. À son retour, personne ne l'a reconnu, hormis son vieux chien.","2. Un simple caillou lui a offert un trône.","3. Aujourd'hui encore, on donne son nom à ceux qui collectionnent les cœurs.","4. Son plus grand succès est devenu son pire cauchemar."],h:["Chaque phrase parle du héros d'un des quatre livres posés sur la table.","Les héros sont Ulysse, Arthur, Dom Juan et Frankenstein. Remets-les dans l'ordre des phrases et garde leur initiale."]},
- {t:"Après la pluie",l:"R",a:["3815"],e:["Quatre couleurs, quatre chiffres. Range-les comme la lumière après la pluie."],h:["La lumière après la pluie, c'est l'arc-en-ciel : rouge, jaune, vert, bleu.","Quatre cartes Uno sont cachées dans le salon. Lis leur chiffre dans l'ordre rouge, jaune, vert, bleu."]},
- {t:"Dans ma tête",l:"C",q:1,a:["Teddy Riner","Riner","Teddy"],e:["Laëtitia pense à quelqu'un. À toi de découvrir qui.","Envoie-lui tes questions depuis ton téléphone : elle ne répondra que par oui ou par non. Tu as droit à 3 questions, puis tu devras attendre 20 minutes avant les 3 suivantes. Réfléchis bien avant de les envoyer.","Tu peux proposer une réponse toutes les 20 minutes seulement. Écris le prénom et le nom de la personne."],h:[]}
+ {t:"Après la pluie",l:"R",a:["3815"],e:["Quatre couleurs, quatre chiffres. Range-les comme la lumière après la pluie."],h:["La lumière après la pluie, c'est l'arc-en-ciel : rouge, jaune, vert, bleu.","Quatre cartes Uno sont cachées dans le salon. Lis leur chiffre dans l'ordre rouge, jaune, vert, bleu."]}
 ];
 const N=EP.length;
 
@@ -107,7 +107,7 @@ let view="hub",cur=0,fin=[],msg="",bad=false,ask=false;
 
 function endTime(){const d=new Date();d.setHours(23,0,0,0);if(Date.now()>d)d.setDate(d.getDate()+1);return d}
 function pens(){return Object.values(S.hint).reduce((a,b)=>a+b,0)}
-function left(){return endTime()-pens()*PEN-Date.now()}
+function left(){const e=gameEnd();return e?e-pens()*PEN-Date.now():Infinity}
 function clock(){const ms=Math.max(0,left()),h=Math.floor(ms/36e5);return h+" h "+String(Math.floor(ms%36e5/6e4)).padStart(2,"0")}
 function nSolved(){return Object.keys(S.solved).length}
 /* lettres affichées dans un ordre mélangé (fixe pour chaque joueur), jamais dans l'ordre du mot */
@@ -116,17 +116,17 @@ function lt(i){const k=S.order.indexOf(i);return k<0?"":SEQ[k]}
 
 /* ===== ÉCRANS ===== */
 function join(){
- app.innerHTML=`<h1>Escape 2026</h1><p><b>Le but : gagner les 7 épreuves cachées dans ce salon pour passer en 2027.</b></p><p class="muted">Chaque épreuve réussie te donne une lettre. Réunis les 7 lettres, trouve le mot final, et passe en 2027 avant tout le monde.</p>
+ app.innerHTML=`<h1>Escape 2026</h1><p><b>Le but : gagner les ${N} épreuves cachées dans ce salon pour passer en 2027.</b></p><p class="muted">Chaque épreuve réussie te donne une lettre. Réunis les ${N} lettres, trouve le mot final, et passe en 2027 avant tout le monde.</p>
  <label for="nm" class="small muted">Ton prénom</label><input type="text" id="nm" maxlength="20" autocomplete="given-name" style="text-transform:none;letter-spacing:0">
  <button class="btn" id="go">Entrer dans le jeu</button>
- <div class="note"><b>Les règles.</b> Chacun pour soi. Chaque épreuve est accessible dès le début, dans l'ordre que tu veux. Interdit de déplacer, d'emporter ou d'abîmer un indice. Une mauvaise réponse bloque l'épreuve 1 minute. Tu as jusqu'à 23 h, et chaque coup de pouce te retire 20 minutes.</div>`;
+ <div class="note"><b>Les règles.</b> Chacun pour soi. Chaque épreuve est accessible dès le début, dans l'ordre que tu veux. Interdit de déplacer, d'emporter ou d'abîmer un indice. Une mauvaise réponse bloque l'épreuve 1 minute. Chaque coup de pouce te retire 20 minutes de temps de jeu.</div>`;
  const go=()=>{const v=document.getElementById("nm").value.trim();if(v){S.name=v;save();draw()}};
  document.getElementById("go").onclick=go;document.getElementById("nm").onkeydown=e=>{if(e.key==="Enter")go()};
 }
 
 function hub(){
  const L=letters(),n=nSolved();
- app.innerHTML=`<div class="top"><div>Joueur : <b>${esc(S.name)}</b></div><div class="clock" id="ck">Reste ${clock()}</div></div>
+ app.innerHTML=`<div class="top"><div>Joueur : <b>${esc(S.name)}</b></div>${gameEnd()?`<div class="clock" id="ck">Reste ${clock()}</div>`:""}</div>
  <h2>Tes lettres</h2>
  <div class="tiles">${Array.from({length:N},(_,i)=>`<div class="tile${L[i]?" on":""}">${L[i]||"?"}</div>`).join("")}</div>
  <div class="bar"><i style="width:${n/N*100}%"></i></div>
@@ -142,7 +142,7 @@ function hub(){
  document.getElementById("fn").onclick=()=>{fin=[];msg="";view="final";draw()};
  if(!CFG.prod){document.getElementById("tm").onchange=e=>{S.test=e.target.checked;save()};
  document.getElementById("hv").onclick=()=>{location.hash=HOST.slice(1)};
- document.getElementById("rs").onclick=()=>{S={test:S.test,solved:{},lock:{},open:{},order:[],hint:{},name:S.name,pid:S.pid,v:2};save();clearQs();view="hub";draw()};}
+ document.getElementById("rs").onclick=()=>{S={test:S.test,solved:{},lock:{},open:{},order:[],hint:{},name:S.name,pid:S.pid,v:2};save();clearQs();setCfg({});view="hub";draw()};}
 }
 
 function ep(){
@@ -191,10 +191,12 @@ function confetti(n){const c=document.getElementById("conf"),col=["#ffd36b","#ff
  c.innerHTML=Array.from({length:n},()=>`<i style="left:${Math.random()*100}%;background:${col[Math.random()*5|0]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s"></i>`).join("");
  setTimeout(()=>c.innerHTML="",4200)}
 
-function draw(){if(location.hash===HOST)return host();if(!S.name)return join();if(!S.won&&left()<=0){app.innerHTML=`<div class="win"><h2>Temps écoulé</h2><p class="muted">Tu restes bloqué en 2026… Tu avais trouvé ${nSolved()} lettre${nSolved()>1?"s":""} sur ${N}.</p></div>`;return}if(view==="ep")return ep();if(view==="final")return final();hub()}
+function draw(){window._ge=gameEnd();if(location.hash===HOST)return host();if(location.hash==="#qr")return qrScreen();if(!S.name)return join();if(!gameEnd()&&!S.won){app.innerHTML=`<div class="top"><div>Joueur : <b>${esc(S.name)}</b></div></div><h1>Escape 2026</h1><div class="win"><h2>Patience…</h2><p class="muted">La partie n'a pas encore commencé. Laëtitia va bientôt la lancer.</p></div>${CFG.prod?"":`<button class="btn alt" id="tl">Prototype : lancer une partie de test (3 h)</button><p class="small muted">Sur ton site, c'est toi qui lanceras la partie depuis ta console.</p>`}`;const tl=document.getElementById("tl");if(tl)tl.onclick=()=>{setCfg({end:Date.now()+180*6e4});draw()};return}if(!S.won&&left()<=0){app.innerHTML=`<div class="win"><h2>Temps écoulé</h2><p class="muted">Tu restes bloqué en 2026… Tu avais trouvé ${nSolved()} lettre${nSolved()>1?"s":""} sur ${N}.</p></div>`;return}if(view==="ep")return ep();if(view==="final")return final();hub()}
 
 /* rafraîchit chronos, blocages et coups de pouce sans toucher à la saisie */
 setInterval(()=>{
+ if(gameEnd()!==window._ge){const inp=document.getElementById("ans"),v=inp?inp.value:"";draw();const n=document.getElementById("ans");if(n)n.value=v;return}
+ const hr=document.getElementById("hr");if(hr)hr.textContent=clock2(gameEnd()-Date.now());
  const ck=document.getElementById("ck");if(ck)ck.textContent="Reste "+clock();if(S.name&&!S.won&&left()<=0&&view!=="over"){view="over";draw();return}
  if(view==="hub"){app.querySelectorAll("[data-lk]").forEach(s=>{const i=+s.dataset.lk;if(S.solved[i])return;const lk=(S.lock[i]||0)-Date.now();s.textContent=lk>0?"Bloquée "+mmss(lk):"À résoudre";s.parentNode.classList.toggle("lock",lk>0)})}
  if(view==="ep"&&!S.solved[cur]){const lk=(S.lock[cur]||0)-Date.now(),ms=document.getElementById("ms"),inp=document.getElementById("ans");
@@ -215,7 +217,11 @@ function qsAll(){const o=CFG.fb?RM:localQs();return Object.values(o||{})}
 function room(){return {qs:qsAll()}}
 function putQ(q){if(CFG.fb){RM[q.id]=q;fetch(CFG.fb+"/escape2026/qs/"+q.id+".json",{method:"PUT",body:JSON.stringify(q)}).catch(()=>{})}else{const o=localQs();o[q.id]=q;try{localStorage.setItem(RK,JSON.stringify(o))}catch(e){}}}
 function clearQs(){if(CFG.fb){RM={};fetch(CFG.fb+"/escape2026/qs.json",{method:"DELETE"}).catch(()=>{})}else{try{localStorage.removeItem(RK)}catch(e){}}}
-function pull(){if(!CFG.fb)return;fetch(CFG.fb+"/escape2026/qs.json").then(r=>r.json()).then(d=>{RM=d||{}}).catch(()=>{})}
+let GC={};const CK="escape2026-cfg";
+function gameCfg(){if(CFG.fb)return GC||{};try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return {}}}
+function gameEnd(){return gameCfg().end||0}
+function setCfg(c){if(CFG.fb){GC=c;fetch(CFG.fb+"/escape2026/cfg.json",{method:"PUT",body:JSON.stringify(c)}).catch(()=>{})}else{try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}}}
+function pull(){if(!CFG.fb)return;fetch(CFG.fb+"/escape2026/qs.json").then(r=>r.json()).then(d=>{RM=d||{}}).catch(()=>{});fetch(CFG.fb+"/escape2026/cfg.json").then(r=>r.json()).then(d=>{GC=d||{}}).catch(()=>{})}
 pull();setInterval(pull,2000);
 if(!S.pid){S.pid=Math.random().toString(36).slice(2,9);save()}
 let qDraft="",roomKey=JSON.stringify(room());
@@ -230,17 +236,39 @@ function qBlock(done){
  const form=done?"":wait>0?`<div class="hint wait">Tu as posé tes 3 questions. Prochaines questions dans <b id="qc">${mmss(wait)}</b></div>`:
   `<label for="qt" class="small muted">Ta question à Laëtitia (${left3} restante${left3>1?"s":""} avant la pause de 20 min)</label><input type="text" id="qt" maxlength="140" value="${esc(qDraft)}" placeholder="Est-ce une femme ?" style="text-transform:none;letter-spacing:0;font-size:17px"><button class="btn alt" id="qb">Envoyer à Laëtitia</button>`;
  return `<h3 style="margin-top:22px">Tes questions</h3>${list}${form}`}
+
+function gameBlock(){const e=gameEnd();
+ if(!e)return `<h2>La partie</h2><p class="small muted">Choisis la durée, puis lance la partie quand tout le monde est prêt.</p>
+ <label for="dur" class="small muted">Durée de la partie</label>
+ <select id="dur" style="width:100%;font-size:18px;padding:12px;border-radius:12px;background:var(--deep);color:var(--ink);border:2px solid var(--line)">${[30,60,90,120,150,180,210,240].map(m=>`<option value="${m}"${m===180?" selected":""}>${m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+(m%60):"")}</option>`).join("")}</select>
+ <button class="btn" id="go">Lancer la partie</button>`;
+ const r=e-Date.now();
+ return `<h2>La partie</h2><div class="hint">${r>0?`En cours · fin prévue à <b>${new Date(e).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</b> (reste <b id="hr">${clock2(r)}</b>)`:"<b>Temps écoulé.</b>"}</div>
+ <div class="yn"><button class="btn alt" id="p15">+ 15 min</button><button class="btn alt" id="m15">− 15 min</button></div>
+ <button class="btn alt" id="stop" style="margin-top:10px">Arrêter et remettre à zéro</button>`}
+function clock2(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5);return h+" h "+String(Math.floor(ms%36e5/6e4)).padStart(2,"0")}
+function bindGame(){const g=document.getElementById("go"),p=document.getElementById("p15"),m=document.getElementById("m15"),st=document.getElementById("stop");
+ if(g)g.onclick=()=>{const d=+document.getElementById("dur").value;setCfg({end:Date.now()+d*6e4});draw()};
+ if(p)p.onclick=()=>{setCfg({end:gameEnd()+15*6e4});draw()};
+ if(m)m.onclick=()=>{setCfg({end:gameEnd()-15*6e4});draw()};
+ if(st)st.onclick=()=>{if(st.dataset.c){setCfg({});draw()}else{st.dataset.c=1;st.textContent="Sûre ? Toucher encore pour arrêter"}}}
+
+function playerURL(){return location.origin+location.pathname}
+function drawQR(id,size){const el=document.getElementById(id);if(!el)return;el.innerHTML="";try{new QRCode(el,{text:playerURL(),width:size,height:size,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.style.display="none"}}
+function qrScreen(){app.innerHTML=`<div style="text-align:center;padding-top:4vh"><h1 style="font-size:clamp(48px,9vw,96px)">Escape 2026</h1><p style="font-size:clamp(18px,3vw,28px);margin:0 0 20px">Scanne pour jouer</p><div id="qrbig" style="display:inline-block;background:#fff;padding:18px;border-radius:20px"></div><p class="muted" style="margin-top:16px;word-break:break-all">${esc(playerURL())}</p></div>`;drawQR("qrbig",Math.min(420,Math.floor(Math.min(innerWidth,innerHeight)*0.55)))}
 function host(){
- const r=room(),pend=r.qs.filter(q=>!q.a).sort((a,b)=>a.t-b.t),done=r.qs.filter(q=>q.a).sort((a,b)=>b.t-a.t),who=EP.find(p=>p.q).a[0];
+ const r=room(),pend=r.qs.filter(q=>!q.a).sort((a,b)=>a.t-b.t),done=r.qs.filter(q=>q.a).sort((a,b)=>b.t-a.t),who=(EP.find(p=>p.q)||{a:[""]}).a[0],hasQ=EP.some(p=>p.q);
  app.innerHTML=`<div class="top"><div><b>Console animatrice</b></div><a href="#" id="hx" class="small" style="color:var(--gold)">Vue joueur</a></div>
- <h2>Dans ma tête</h2><p class="small muted">La personne mystère : <b style="color:var(--gold)">${esc(who)}</b></p>
+ <h2>Inviter les joueurs</h2><div style="text-align:center"><div id="qrsmall" style="display:inline-block;background:#fff;padding:12px;border-radius:16px"></div><p class="small muted" style="word-break:break-all">${esc(playerURL())}</p><a class="btn alt" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="#qr" target="_blank" rel="noopener">Afficher le QR code en grand (pour la télé)</a></div>
+ <div style="margin-top:26px"></div>${gameBlock()}
+ ${hasQ?`<h2 style="margin-top:26px">Dans ma tête</h2><p class="small muted">La personne mystère : <b style="color:var(--gold)">${esc(who)}</b></p>
  <h3>À répondre (${pend.length})</h3>
  ${pend.length?pend.map(q=>`<div class="qh"><div class="small muted">${esc(q.name)} · ${new Date(q.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</div><p>${esc(q.q)}</p><div class="yn"><button class="btn" data-a="oui" data-id="${q.id}">Oui</button><button class="btn alt" data-a="non" data-id="${q.id}">Non</button></div></div>`).join(""):`<p class="small muted">Aucune question en attente.</p>`}
  <h3 style="margin-top:22px">Déjà répondu</h3>
  ${done.length?`<ol class="ql">${done.map(q=>`<li><span><span class="small muted">${esc(q.name)} :</span> ${esc(q.q)}</span><b class="${q.a}">${q.a==="oui"?"Oui":"Non"}</b></li>`).join("")}</ol>`:`<p class="small muted">Rien pour l'instant.</p>`}
- <button class="btn alt" id="clr" style="margin-top:28px">Effacer toutes les questions (avant la soirée)</button>`;
+ <button class="btn alt" id="clr" style="margin-top:28px">Effacer toutes les questions (avant la soirée)</button>`:""}`;
  app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const q=room().qs.find(x=>x.id===b.dataset.id);if(q){q.a=b.dataset.a;putQ(q);roomKey=JSON.stringify(room())}draw()});
- const cl=document.getElementById("clr");if(cl)cl.onclick=()=>{if(cl.dataset.c){clearQs();roomKey="";draw()}else{cl.dataset.c=1;cl.textContent="Sûre ? Toucher encore pour tout effacer"}};
+ drawQR("qrsmall",200);bindGame();const cl=document.getElementById("clr");if(cl)cl.onclick=()=>{if(cl.dataset.c){clearQs();roomKey="";draw()}else{cl.dataset.c=1;cl.textContent="Sûre ? Toucher encore pour tout effacer"}};
  document.getElementById("hx").onclick=e=>{e.preventDefault();history.replaceState(null,"",location.pathname+location.search);draw()};
 }
 window.addEventListener("hashchange",draw);
