@@ -26,6 +26,17 @@ input[type=text]{width:100%;font-size:18px;padding:12px;border-radius:12px;borde
 .btrv{display:flex;gap:3vw;align-items:center;background:#fff6e6;color:#2a1240;border-radius:22px;padding:2vh 2vw;border:6px solid transparent}
 .btrv img{width:24vh;height:24vh;border-radius:14px;object-fit:cover;background:#ddd}.btrv b{display:block;font-size:clamp(26px,3.6vw,52px)}.btrv span{font-size:clamp(20px,2.6vw,36px)}
 .unl{position:fixed;inset:0;background:#0d0623e6;display:flex;align-items:center;justify-content:center;z-index:9;font-size:clamp(24px,3vw,40px);font-weight:800;color:var(--gold);text-align:center;padding:5vw;cursor:pointer}
+.vpot{display:inline-flex;flex-direction:column;align-items:center;background:linear-gradient(140deg,#ffd36b,#ff8a5c);color:#24062a;border-radius:20px;padding:.6vh 3vw;margin:1vh 0}.vpot small{font-weight:800;letter-spacing:.1em;font-size:clamp(11px,1.2vw,16px)}.vpot b{font:clamp(44px,7vw,96px)/1 Shrikhand,serif}
+.vlist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1100px}.vlist span{background:#1c0f3d;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:clamp(13px,1.4vw,18px)}
+.vqr{display:flex;gap:4vw;justify-content:center;margin:1vh 0}
+.vrow{display:flex;gap:1vw;justify-content:center;margin:1vh 0}.vs{position:relative;font-size:clamp(28px,4vw,54px);width:clamp(48px,7vw,90px);height:clamp(48px,7vw,90px);display:flex;align-items:center;justify-content:center;border-radius:16px;background:#1c0f3d;border:2px solid var(--line)}.vs small{position:absolute;bottom:2px;right:6px;font-size:12px;color:var(--mut)}.vs.done{opacity:.55}.vs.cur{transform:scale(1.12)}
+.vbig{display:flex;flex-direction:column;align-items:center;gap:.6vh;background:#fff6e6;color:#2a1240;border-radius:24px;padding:2vh 4vw;min-width:min(70vw,700px)}.vbig b{font-size:clamp(24px,3.2vw,44px)}.vbig span{font-size:clamp(18px,2.2vw,30px)}.ve{font-size:clamp(60px,10vh,120px);line-height:1}
+.vwob{animation:wob 1.6s ease-in-out infinite}@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.boom{animation:boom .6s}@keyframes boom{0%{transform:scale(1)}30%{transform:scale(1.15) rotate(3deg)}60%{transform:scale(.95) rotate(-3deg)}100%{transform:scale(1)}}
+.vrules{display:flex;gap:1.5vw;flex-wrap:wrap;justify-content:center;margin:1vh 0}.vrules span{background:#1c0f3d;border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:clamp(15px,1.8vw,24px);font-weight:700}
+.vfin{display:grid;grid-template-columns:1fr 1fr;gap:3vw;width:min(90vw,1000px)}.vfin .board{align-items:center;padding:2vh}.vfin b{font-size:clamp(30px,4.4vw,60px)}
+.vch{display:block;width:100%;margin-top:12px;padding:22px;border-radius:18px;border:3px solid var(--line);background:var(--deep);color:var(--ink);font-size:26px;font-weight:800}.vch.on{border-color:var(--ok);background:#5ef2c422}.vch.v.on{border-color:#ff5a5a;background:#ff5a5a22}
+.vsec{background:#fff6e6;color:#2a1240;border-radius:16px;padding:16px;text-align:center;margin:8px 0}.vsec b{font-size:22px}
 </style>
 </head>
 <body>
@@ -190,8 +201,10 @@ function tv(){const st=get();
    ${b.rev?`<div class="btrv" style="border-color:${b.w===0?"var(--pink)":b.w===1?"var(--blue)":"transparent"}"><img id="btart" alt=""><div><b>${esc(sg[1])}</b><span>${esc(sg[0])}</span>${b.w===0||b.w===1?`<p style="margin:8px 0 0;font-weight:800;color:${b.w?"#2f6fc0":"#d41f6c"}">Point pour ${esc(st.teams[b.w].n)} !</p>`:""}</div></div>`
    :b.play?`<div class="bteq">${"<i></i>".repeat(9)}</div><div class="btcd" id="btcd">30</div><p class="cons" id="btmsg">Le premier qui trouve le titre ou l'artiste marque le point !</p>`
    :`<p class="cons">Chaque équipe envoie son joueur pour la catégorie <b class="grad">${esc(c[0])}</b>.</p><p class="cons muted">Prêts ? L'extrait arrive…</p>`}`}
+ else if(st.view==="val")body=valTV(st);
  else body=`<h1 class="grad" style="font-size:clamp(56px,11vw,140px)">Le Grand Duel</h1><p class="cons muted">Que la meilleure équipe gagne !</p>`;
  app.innerHTML=`<div class="tv"><main>${body}</main>${scoreBar(st)}</div>`;
+ if(st.view==="val"&&!(st.val||{}).on){qr("vq-a",base()+"#valise-a",130);qr("vq-b",base()+"#valise-b",130)}
  if(st.view==="bt"){const b=st.bt||{};if(window._unl!==true)app.insertAdjacentHTML("beforeend",`<div class="unl" id="unl">Touche l'écran une fois pour activer le son du blind test 🔊</div>`);const u=document.getElementById("unl");if(u)u.onclick=()=>{window._unl=true;AUD.play().then(()=>{if(!(st.bt||{}).play||(st.bt||{}).rev)AUD.pause()}).catch(()=>{});btPlayed=0;u.remove();btAudio()};
   if(b.rev){const sg=btSong(b);btFind(sg[0],sg[1]).then(r=>{const im=document.getElementById("btart");if(im&&r&&r.art)im.src=r.art})}btTick()}
  if(st.view==="picto"){if(!(st.picto||{}).on){qr("q-a",base()+"#dessin-a",140);qr("q-b",base()+"#dessin-b",140)}paintBoards()}
@@ -237,6 +250,112 @@ function bindTop(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.
  on("tall",()=>{const s=get(),tp=s.top;tp.rv=tp.rv.map(r=>r==null?2:r);put(s)});
  on("tnext",()=>{const s=get(),tp=s.top;s.top={q:(tp.q||0)+1,on:false,first:tp.turn?0:1};put(s)});
 }
+/* ===== LA CAGNOTTE : valises + partage ou trahison ===== */
+const VAL={
+ c2:{e:"💰",t:"+2 à la cagnotte",pot:2},
+ c4:{e:"💰💰",t:"+4 à la cagnotte",pot:4},
+ c6:{e:"💰💰💰",t:"+6 à la cagnotte",pot:6},
+ m2:{e:"💸",t:"−2 à la cagnotte",pot:-2},
+ m4:{e:"💸💸",t:"−4 à la cagnotte",pot:-4},
+ g3:{e:"🎁",t:"+3 points pour l'équipe qui présente",me:3,p:"+3 points pour VOTRE équipe si elle est ouverte"},
+ b3:{e:"💣",t:"−3 points pour l'équipe qui présente",me:-3,p:"−3 points pour VOTRE équipe si elle est ouverte"},
+ p3:{e:"🪤",t:"−3 points pour l'équipe qui ouvre",op:-3,p:"−3 points pour l'équipe adverse si elle l'ouvre"}};
+const VKEYS=["c2","c4","c6","m2","m4","g3","b3","p3"];
+const POT0=6,NEGO=120000;
+/* répartit les 8 valises : chaque équipe reçoit au moins un gain de cagnotte et un effet caché */
+function deal(){for(let n=0;n<500;n++){const d=VKEYS.slice().sort(()=>Math.random()-.5);
+  const A=d.filter((_,i)=>i%2===0),B=d.filter((_,i)=>i%2===1),ok=g=>{const h=g.filter(k=>"g3b3p3".includes(k)).length,p=g.filter(k=>"c2c4c6".includes(k)).length;return h>=1&&h<=2&&p>=1&&p<=2};
+  if(ok(A)&&ok(B))return d}return VKEYS.slice()}
+function vTeam(v,k){return (k%2===0)?(v.first||0):1-(v.first||0)}
+/* choix secrets (Partager / Voler), écrits par les téléphones des duos */
+let VC={a:null,b:null};const VCK="duel-vc-";
+function vch(side){if(CFG.fb)return VC[side];try{return JSON.parse(localStorage.getItem(VCK+side))}catch(e){return null}}
+function putVch(side,o){if(CFG.fb){VC[side]=o;fetch(CFG.fb+"/duel/valch/"+side+".json",{method:"PUT",body:JSON.stringify(o)}).catch(()=>{})}else{try{localStorage.setItem(VCK+side,JSON.stringify(o))}catch(e){}}}
+if(CFG.fb)setInterval(()=>{const st=get();if(st.view==="val"&&(location.hash===HOST||location.hash.startsWith("#valise")))fetch(CFG.fb+"/duel/valch.json").then(r=>r.json()).then(d=>{VC={a:(d&&d.a)||null,b:(d&&d.b)||null}}).catch(()=>{})},600);
+function vChosen(v,side){const o=vch(side);return o&&o.r===(v.fr||0)?o.c:null}
+
+function valTV(st){const v=st.val||{},t=st.teams;
+ const list=`<div class="vlist">${VKEYS.map(k=>`<span>${VAL[k].e} ${esc(VAL[k].t)}</span>`).join("")}</div>`;
+ const pot=`<div class="vpot"><small>CAGNOTTE COMMUNE</small><b>${v.pot!=null?v.pot:POT0}</b></div>`;
+ if(!v.on)return `<h1 class="grad" style="font-size:clamp(34px,5vw,64px)">La cagnotte</h1>
+  <p class="cons" style="margin:0">Un duo par équipe. Faites monter la cagnotte… avant de décider qui la gardera.</p>
+  <div class="vqr">${["a","b"].map((sd,i)=>`<div class="board ${i?"bB":"bA"}" style="align-items:center"><div class="bt">Duo ${esc(t[i].n)}</div><div id="vq-${sd}" style="background:#fff;padding:8px;border-radius:12px"></div></div>`).join("")}</div>
+  <p class="small muted" style="margin:0">Dans les 8 valises :</p>${list}`;
+ if(v.ph==="fin"){const f=v.fin||{};let mid="";
+  if(f.rev){const el=Date.now()-(window._vRevT||Date.now()),cd=3-Math.floor(el/1000);
+   if(cd>0)mid=`<div class="btcd" id="vcd">${cd}</div>`;
+   else{const lab=c=>c==="v"?`<span style="color:#ff5a5a">🗡️ VOLER</span>`:`<span style="color:var(--ok)">🤝 PARTAGER</span>`;
+    mid=`<div class="vfin">${[0,1].map(i=>`<div class="board ${i?"bB":"bA"}"><div class="bt">${esc(t[i].n)}</div><b>${lab(i?f.cb:f.ca)}</b></div>`).join("")}</div><p class="topq" style="margin-top:2vh">${esc(f.msg||"")}</p>`}}
+  else if(f.t0){mid=`<div class="btcd" id="vneg">2:00</div><p class="cons">Négociez face à face… puis choisissez en secret sur votre téléphone.</p>`}
+  else mid=`<p class="cons">Les deux duos vont négocier pendant 2 minutes.</p>`;
+  return `<h1 class="grad" style="font-size:clamp(34px,5vw,64px)">Partage ou trahison</h1>${pot}
+   ${f.rev?"":`<div class="vrules"><span>🤝 + 🤝 : moitié chacun</span><span>🗡️ + 🤝 : le voleur prend tout</span><span>🗡️ + 🗡️ : la cagnotte est détruite</span></div>`}${mid}`}
+ const k=v.k||0,tm=vTeam(v,k),c=VAL[v.deck[k]];
+ const row=`<div class="vrow">${v.deck.map((x,i)=>{const r=(v.res||[])[i];return `<div class="vs ${i===k?"cur "+(vTeam(v,i)?"tB":"tA"):""} ${r?"done":""}">${r?(r==="o"?VAL[x].e:"💥"):"💼"}<small>${i+1}</small></div>`}).join("")}</div>`;
+ let mid;
+ if(v.st==="o"||v.st==="r"){const el=Date.now()-(window._vOpT||Date.now());
+  mid=`<div class="vbig ${v.st==="r"&&el>2600?"boom":""}"><div class="ve">${v.st==="r"&&el>2600?"💥":c.e}</div><b>${esc(c.t)}</b><span>${v.st==="o"?esc(v.msg||""):el>2600?"Valise refusée : elle explose !":"Valise refusée…"}</span></div>`}
+ else mid=`<div class="vbig"><div class="ve vwob">💼</div><b>Valise n° ${k+1}</b><span>Le duo <b style="color:${tm?"var(--blue)":"var(--pink)"}">${esc(t[tm].n)}</b> vous la présente. L'ouvrez-vous ?</span></div>`;
+ return `<h1 class="grad" style="font-size:clamp(30px,4.4vw,56px);margin:0">La cagnotte</h1>${pot}${row}${mid}`}
+
+function valCon(st){const v=st.val||{},t=st.teams;
+ if(!v.on)return `<div class="box"><h3>La cagnotte</h3><p class="small muted">Chaque duo scanne le QR code de son équipe sur la télé (un téléphone par duo). La cagnotte démarre à ${POT0} points. 8 valises, 4 par équipe.</p>
+  <p class="small muted">Qui présente la première valise ?</p><div class="row2"><button class="btn alt" data-vf="0">${esc(t[0].n)}</button><button class="btn alt" data-vf="1">${esc(t[1].n)}</button></div><button class="btn" id="vgo">Tirage au sort et c'est parti</button></div>`;
+ if(v.ph==="fin"){const f=v.fin||{},ca=vChosen(v,"a"),cb=vChosen(v,"b");
+  return `<div class="box"><h3>Partage ou trahison</h3><p style="font-weight:800">Cagnotte : ${v.pot} points</p>
+   ${f.rev?`<p>${esc(f.msg||"")}</p><button class="btn alt" id="vrst">Rejouer la cagnotte depuis le début</button>`:
+   `${f.t0?"":`<button class="btn" id="vneg">Lancer les 2 minutes de négociation</button>`}
+   <p class="small" id="vstat">${esc(t[0].n)} : ${ca?"a choisi ✓":"en attente…"}<br>${esc(t[1].n)} : ${cb?"a choisi ✓":"en attente…"}</p>
+   <button class="btn" id="vrev"${ca&&cb?"":" disabled"}>Révéler les choix</button>`}</div>`}
+ const k=v.k||0,tm=vTeam(v,k),c=VAL[v.deck[k]];
+ return `<div class="box"><h3>La cagnotte · valise ${k+1} sur 8</h3><p class="small muted">Présentée par <b>${esc(t[tm].n)}</b>. Contenu secret :</p>
+  <div class="res" style="grid-template-columns:1fr"><b style="font-size:22px">${c.e} ${esc(c.t)}</b></div>
+  ${v.st?`<button class="btn" id="vnx">${k===7?"Passer à partage ou trahison":"Valise suivante"}</button>`:
+  `<p class="small muted" style="margin-top:10px">Décision de ${esc(t[1-tm].n)} :</p><div class="row2"><button class="btn" id="vop">Ils l'ouvrent</button><button class="btn alt" id="vrf">Ils la refusent</button></div>`}</div>`}
+
+function bindVal(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+ app.querySelectorAll("[data-vf]").forEach(x=>x.onclick=()=>{const s=get();s.val={on:true,first:+x.dataset.vf,deck:deal(),k:0,pot:POT0,res:[],ph:"val"};put(s)});
+ on("vgo",()=>{const s=get();s.val={on:true,first:Math.random()<.5?0:1,deck:deal(),k:0,pot:POT0,res:[],ph:"val"};put(s)});
+ on("vop",()=>{const s=get(),v=s.val,k=v.k,tm=vTeam(v,k),c=VAL[v.deck[k]];let msg="";
+  if(c.pot){v.pot=Math.max(0,v.pot+c.pot);msg=`La cagnotte passe à ${v.pot} points.`}
+  if(c.me){s.teams[tm].s+=c.me;msg=`${c.me>0?"+":"−"}${Math.abs(c.me)} points pour ${s.teams[tm].n} !`}
+  if(c.op){s.teams[1-tm].s+=c.op;msg=`−3 points pour ${s.teams[1-tm].n} !`}
+  v.st="o";v.msg=msg;v.res[k]="o";put(s)});
+ on("vrf",()=>{const s=get(),v=s.val;v.st="r";v.res[v.k]="r";put(s)});
+ on("vnx",()=>{const s=get(),v=s.val;if(v.k>=7){v.ph="fin";v.fin={};v.fr=Date.now()}else{v.k++;v.st=null;v.msg=""}put(s)});
+ on("vneg",()=>{const s=get();s.val.fin=Object.assign({},s.val.fin,{t0:Date.now()});put(s)});
+ on("vrev",()=>{const s=get(),v=s.val,ca=vChosen(v,"a"),cb=vChosen(v,"b");if(!ca||!cb)return;const P=v.pot,t=s.teams;let msg;
+  if(ca==="p"&&cb==="p"){t[0].s+=P/2;t[1].s+=P/2;msg=`Les deux partagent : ${P/2} points chacun !`}
+  else if(ca==="v"&&cb==="v"){msg=`Les deux ont volé : la cagnotte de ${P} points est détruite !`}
+  else{const w=ca==="v"?0:1;t[w].s+=P;msg=`${t[w].n} trahit et repart avec les ${P} points !`}
+  v.fin=Object.assign({},v.fin,{rev:Date.now(),ca,cb,msg});put(s)});
+ on("vrst",()=>{const s=get();s.val={};put(s)});
+}
+/* téléphone d'un duo */
+function vpad(){const st=get(),sd=location.hash==="#valise-b"?"b":"a",ti=sd==="b"?1:0,v=st.val||{},t=st.teams;
+ const head=`<h1 class="grad">La cagnotte</h1><p class="small muted">Téléphone du duo <b>${esc(t[ti].n)}</b> · ne le montrez à personne</p>`;
+ let body;
+ if(st.view!=="val"||!v.on)body=`<div class="box"><p>Vous êtes connectés. Attendez le signal de Laëtitia.</p></div>`;
+ else if(v.ph==="fin"){const f=v.fin||{},my=vChosen(v,sd);
+  if(f.rev)body=`<div class="box"><p style="font-weight:800">${esc(f.msg||"")}</p></div>`;
+  else body=`<div class="box"><h3>Cagnotte : ${v.pot} points</h3><p class="small muted">Votre choix reste secret jusqu'à la révélation. Vous pouvez changer d'avis tant que Laëtitia n'a pas révélé.</p>
+   <button class="vch ${my==="p"?"on":""}" data-vc="p">🤝 Partager</button><button class="vch v ${my==="v"?"on":""}" data-vc="v">🗡️ Voler</button>
+   ${my?`<p class="small" style="text-align:center">Choix enregistré : ${my==="p"?"Partager":"Voler"}</p>`:""}</div>`}
+ else{const k=v.k||0,tm=vTeam(v,k),c=VAL[v.deck[k]];
+  if(v.st)body=`<div class="box"><p>Valise n° ${k+1} ${v.st==="o"?"ouverte":"refusée"}. Regardez la télé !</p></div>`;
+  else if(tm===ti)body=`<div class="box"><h3>Votre valise n° ${k+1}</h3><div class="vsec"><div style="font-size:56px">${c.e}</div><b>${esc(c.p||c.t)}</b></div><p class="small muted">Convainquez l'autre duo de l'ouvrir ou de la refuser. Vous pouvez dire la vérité… ou pas.</p></div>`;
+  else body=`<div class="box"><h3>Valise n° ${k+1}</h3><p>L'autre duo vous présente sa valise. Écoutez-les bien… puis annoncez à Laëtitia si vous l'ouvrez ou si vous la refusez.</p></div>`}
+ app.innerHTML=`<div class="con">${head}${body}</div>`;
+ app.querySelectorAll("[data-vc]").forEach(x=>x.onclick=()=>{putVch(sd,{r:(get().val||{}).fr||0,c:x.dataset.vc});vpad()})}
+let vSeen="";
+function valTick(){const st=get(),v=st.val||{};if(st.view!=="val"||location.hash===HOST||location.hash.startsWith("#"))return;
+ const key=(v.k||0)+"|"+(v.st||"")+"|"+((v.fin||{}).rev||"");
+ if(key!==vSeen){vSeen=key;if(v.st)window._vOpT=Date.now();if((v.fin||{}).rev)window._vRevT=Date.now();draw();return}
+ if(v.st==="r"&&Date.now()-window._vOpT<3200&&Date.now()-window._vOpT>2600&&!document.querySelector(".boom"))draw();
+ const cd=document.getElementById("vcd");if(cd){const n=3-Math.floor((Date.now()-window._vRevT)/1000);if(n<=0)draw();else cd.textContent=n}
+ const ng=document.getElementById("vneg");if(ng&&(v.fin||{}).t0){const r=Math.max(0,NEGO-(Date.now()-v.fin.t0));const sc=Math.ceil(r/1000);ng.textContent=r===0?"Choisissez !":Math.floor(sc/60)+":"+String(sc%60).padStart(2,"0")}}
+setInterval(valTick,250);
+setInterval(()=>{if(location.hash===HOST&&get().view==="val"&&(get().val||{}).ph==="fin"){const e=document.getElementById("vstat"),v=get().val,t=get().teams;if(!e)return;const ca=vChosen(v,"a"),cb=vChosen(v,"b"),h=`${esc(t[0].n)} : ${ca?"a choisi ✓":"en attente…"}<br>${esc(t[1].n)} : ${cb?"a choisi ✓":"en attente…"}`;if(e.innerHTML!==h){e.innerHTML=h;const b=document.getElementById("vrev");if(b)b.disabled=!(ca&&cb)}}},500);
 /* ===== CONSOLE ===== */
 function btCon(st){const b=st.bt||{},t=st.teams,c=BT[(b.c||0)%BT.length],sg=btSong(b),n=(b.i||0)%c[1].length,last=n===c[1].length-1;
  return `<div class="box"><h3>Blind test</h3><p class="small muted">Catégorie :</p><div class="tabs">${BT.map((x,i)=>`<button data-bc="${i}" class="${(b.c||0)%BT.length===i?"on":""}">${esc(x[0])}</button>`).join("")}</div>
@@ -260,9 +379,10 @@ function con(){const st=get();if(!st.host){st.host=Date.now();put(st);return}
  <div style="display:flex;justify-content:space-between;align-items:center"><b>Console animatrice</b><a href="#" id="tvl" class="small" style="color:var(--gold)">Écran télé</a></div>
  <h1 class="grad">Le Grand Duel</h1>
  <div class="row2">${t.map((x,i)=>`<div class="sc ${i?"tB":"tA"}"><span>${esc(x.n)}</span><b>${x.s}</b><div class="pm"><button class="minus" data-m="${i}" aria-label="Retirer un point">−1</button><button class="plus" data-p="${i}">+1 point</button></div></div>`).join("")}</div>
- <div class="box"><h3>À la télé</h3><div class="tabs"><button data-v="accueil" class="${st.view==="accueil"?"on":""}">Accueil et scores</button><button data-v="bac" class="${st.view==="bac"?"on":""}">Le petit bac</button><button data-v="picto" class="${st.view==="picto"?"on":""}">Pictionary</button><button data-v="top" class="${st.view==="top"?"on":""}">Le top 5</button><button data-v="bt" class="${st.view==="bt"?"on":""}">Blind test</button></div></div>
+ <div class="box"><h3>À la télé</h3><div class="tabs"><button data-v="accueil" class="${st.view==="accueil"?"on":""}">Accueil et scores</button><button data-v="bac" class="${st.view==="bac"?"on":""}">Le petit bac</button><button data-v="picto" class="${st.view==="picto"?"on":""}">Pictionary</button><button data-v="top" class="${st.view==="top"?"on":""}">Le top 5</button><button data-v="bt" class="${st.view==="bt"?"on":""}">Blind test</button><button data-v="val" class="${st.view==="val"?"on":""}">La cagnotte</button></div></div>
  ${st.view==="top"?topCon(st):""}
  ${st.view==="bt"?btCon(st):""}
+ ${st.view==="val"?valCon(st):""}
  ${st.view==="picto"?`<div class="box"><h3>Pictionary</h3>${!(st.picto||{}).on?`<p class="small muted">Les deux dessinateurs scannent le QR code de leur équipe sur la télé. Quand ils sont prêts, démarre : le film s'affiche sur leur téléphone.</p><button class="btn" id="pgo">Démarrer</button>`:`<p class="small muted">Film n° ${((st.picto.i||0)%FILMS.length)+1} à faire deviner :</p><div class="res" style="grid-template-columns:1fr"><b style="font-size:30px">${esc(FILMS[(st.picto.i||0)%FILMS.length])}</b></div>
    <div class="row2" style="margin-top:6px"><button class="btn" data-f="0">${esc(t[0].n)} a trouvé</button><button class="btn" data-f="1">${esc(t[1].n)} a trouvé</button></div>
    <button class="btn alt" id="pnx">Personne : film suivant</button><button class="btn alt" id="pst" style="margin-top:18px">Arrêter le Pictionary</button>`}</div>`:""}
@@ -278,6 +398,7 @@ function con(){const st=get();if(!st.host){st.host=Date.now();put(st);return}
  const sp=document.getElementById("spin");if(sp)sp.onclick=()=>{const s=get(),prev=s.bac||{};let L,C;do{L=pick(LETTRES);C=pick(CATS)}while(L===prev.L&&C===prev.C);s.bac={t0:Date.now()+400,L,C};put(s);setTimeout(draw,SPIN+500)};
  bindTop();
  if(st.view==="bt")bindBt();
+ if(st.view==="val")bindVal();
  const nextFilm=s=>{s.picto.i=(s.picto.i||0)+1;s.picto.r=(s.picto.r||0)+1;clearSide("a");clearSide("b")};
  const pg=document.getElementById("pgo");if(pg)pg.onclick=()=>{const s=get();s.picto=Object.assign({i:Math.floor(Math.random()*FILMS.length),r:1},s.picto||{},{on:true});clearSide("a");clearSide("b");put(s)};
  app.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>{const s=get();s.teams[+x.dataset.f].s++;nextFilm(s);put(s)});
@@ -310,7 +431,7 @@ function repaintPad(){const c=document.getElementById("pc");if(!c)return;const s
  const all=Object.assign({},CFG.fb?mine:strokes(padSide),padStroke?{[padId]:padStroke}:{});
  Object.values(all).forEach(s=>{if(!s||s.r!==r||!s.p)return;x.beginPath();s.p.forEach((pt,k)=>{k?x.lineTo(pt[0]*w,pt[1]*h):x.moveTo(pt[0]*w,pt[1]*h)});if(s.p.length===1)x.lineTo(s.p[0][0]*w+.1,s.p[0][1]*h);x.stroke()})}
 
-function draw(){if(location.hash===HOST)return con();if(location.hash.startsWith("#dessin"))return pad();tv()}
+function draw(){if(location.hash===HOST)return con();if(location.hash.startsWith("#dessin"))return pad();if(location.hash.startsWith("#valise"))return vpad();tv()}
 window.addEventListener("hashchange",draw);
 let rzT;window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(location.hash.startsWith("#dessin")&&!padStroke)pad()},200)});
 /* la télé se redessine quand l'état change ; la console aussi, sauf pendant qu'on tape un nom */
