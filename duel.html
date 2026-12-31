@@ -512,6 +512,7 @@ function repaintPad(){const c=document.getElementById("pc");if(!c)return;const s
  const all=Object.assign({},CFG.fb?mine:strokes(padSide),padStroke?{[padId]:padStroke}:{});
  Object.values(all).forEach(s=>{if(!s||s.r!==r||!s.p)return;x.beginPath();s.p.forEach((pt,k)=>{k?x.lineTo(pt[0]*w,pt[1]*h):x.moveTo(pt[0]*w,pt[1]*h)});if(s.p.length===1)x.lineTo(s.p[0][0]*w+.1,s.p[0][1]*h);x.stroke()})}
 
+if(/console/.test(location.search)&&location.hash!==HOST)history.replaceState(null,"",location.pathname+HOST);
 function draw(){if(location.hash===HOST)return con();if(location.hash.startsWith("#dessin"))return pad();if(location.hash.startsWith("#valise"))return vpad();tv()}
 window.addEventListener("hashchange",draw);
 let rzT;window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(location.hash.startsWith("#dessin")&&!padStroke)pad()},200)});
