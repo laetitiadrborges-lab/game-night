@@ -44,6 +44,7 @@ input[type=text]{width:100%;font-size:18px;padding:12px;border-radius:12px;borde
 .ep.on{border-color:var(--gold);transform:scale(1.07);box-shadow:0 0 40px #ffd36b66;background:linear-gradient(160deg,#3a1d5e,#1c0f3d)}.ep.done{opacity:.4}
 .eph{background:var(--gold);color:#24062a;border-radius:99px;padding:6px 18px;font-weight:800;font-size:clamp(13px,1.5vw,20px);white-space:nowrap;animation:pop .8s infinite alternate}
 .epsm .ep{padding:1vh .8vw;gap:.3vh}.epsm .ei{width:8vh;height:8vh;font-size:4.6vh}
+.rmot{background:#fff6e6;color:#2a1240;border:8px solid;border-radius:26px;padding:3vh 4vw;font-size:clamp(36px,6vw,84px);font-weight:800;max-width:90vw;line-height:1.1}
 </style>
 </head>
 <body>
@@ -169,7 +170,9 @@ const EPS=[
  {n:"Pictionary",i:"🎨",j:"2 joueurs"},
  {n:"Le top 5",i:"🏆",j:"1 joueur"},
  {n:"Blind test",i:"🎵",j:"1 joueur par catégorie, 6 en tout"},
- {n:"La cagnotte",i:"💼",j:"2 joueurs"}
+ {n:"La cagnotte",i:"💼",j:"2 joueurs"},
+ {n:"Le relais",i:"🏃",j:"Toute l'équipe"},
+ {n:"Les olympiades",i:"🥇",j:"Défis de rapidité"}
 ];
 /* ===== CONTENU : Pictionary ===== */
 const FILMS=["Titanic","Le Roi Lion","Harry Potter","La Reine des neiges","Jurassic Park","Shrek","Toy Story","Avatar","Le Seigneur des anneaux","Star Wars","Spider-Man","Batman","Cendrillon","Les Dents de la mer","King Kong","Pirates des Caraïbes","Ratatouille","Le Monde de Nemo","Retour vers le futur","E.T.","SOS Fantômes","Aladdin","La Belle et la Bête","Le Livre de la jungle","Cars","Là-haut","Astérix et Obélix","Bienvenue chez les Ch'tis","Les Visiteurs","Squid Game","Stranger Things","La Casa de papel","Friends","Game of Thrones","Mercredi","Bob l'éponge","Les Simpson"]; // durée du défilement (ms)
@@ -219,7 +222,9 @@ function tv(){const st=get();
    :`<p class="cons">Chaque équipe envoie son joueur pour la catégorie <b class="grad">${esc(c[0])}</b>.</p><p class="cons muted">Prêts ? L'extrait arrive…</p>`}`}
  else if(st.view==="prog"){const g=st.prog||{},on=g.on!=null?g.on:-1,dn=g.done||[];body=`<h1 class="grad" style="font-size:clamp(34px,5vw,64px);margin:0">Les épreuves</h1>
    <p class="cons" style="margin:0">${on>=0?`Prochaine épreuve : <b class="grad">${esc(EPS[on].n)}</b>`:"Capitaines, préparez vos joueurs !"}</p>
-   <div class="eps" style="grid-template-columns:repeat(${EPS.length<=5?EPS.length:Math.ceil(EPS.length/2)},1fr)">${EPS.map((e,i)=>`<div class="ep ${i===on?"on":""} ${dn.includes(i)&&i!==on?"done":""}"><div class="ei">${e.i}</div><b>${esc(e.n)}</b><span>👤 ${esc(e.j)}</span>${i===on?`<div class="eph">Qui envoyez-vous ?</div>`:""}</div>`).join("")}</div>`}
+   <div class="eps" style="grid-template-columns:repeat(${EPS.length<=7?EPS.length:Math.ceil(EPS.length/2)},1fr)">${EPS.map((e,i)=>`<div class="ep ${i===on?"on":""} ${dn.includes(i)&&i!==on?"done":""}"><div class="ei">${e.i}</div><b>${esc(e.n)}</b><span>👤 ${esc(e.j)}</span>${i===on?`<div class="eph">Qui envoyez-vous ?</div>`:""}</div>`).join("")}</div>`}
+ else if(st.view==="rel")body=relTV(st);
+ else if(st.view==="oly")body=olyTV(st);
  else if(st.view==="val")body=valTV(st);
  else body=`<h1 class="grad" style="font-size:clamp(56px,11vw,140px)">Le Grand Duel</h1><p class="cons muted">Que la meilleure équipe gagne !</p>`;
  app.innerHTML=`<div class="tv"><main>${body}</main>${scoreBar(st)}</div>`;
@@ -375,6 +380,54 @@ function valTick(){const st=get(),v=st.val||{};if(st.view!=="val"||location.hash
  const ng=document.getElementById("vneg");if(ng&&(v.fin||{}).t0){const r=Math.max(0,NEGO-(Date.now()-v.fin.t0));const sc=Math.ceil(r/1000);ng.textContent=r===0?"Choisissez !":Math.floor(sc/60)+":"+String(sc%60).padStart(2,"0")}}
 setInterval(valTick,250);
 setInterval(()=>{if(location.hash===HOST&&get().view==="val"&&(get().val||{}).ph==="fin"){const e=document.getElementById("vstat"),v=get().val,t=get().teams;if(!e)return;const ca=vChosen(v,"a"),cb=vChosen(v,"b"),h=`${esc(t[0].n)} : ${ca?"a choisi ✓":"en attente…"}<br>${esc(t[1].n)} : ${cb?"a choisi ✓":"en attente…"}`;if(e.innerHTML!==h){e.innerHTML=h;const b=document.getElementById("vrev");if(b)b.disabled=!(ca&&cb)}}},500);
+/* ===== LE RELAIS : faire deviner en file indienne ===== */
+const MOTS=["Céline Dion", "ChatGPT", "La canicule", "Le télétravail", "La trottinette électrique", "Le pouvoir d'achat", "Le feu d'artifice", "Le champagne", "La gueule de bois", "Le réveillon", "La galette des rois", "Le foie gras", "Les huîtres", "La boule à facettes", "Une bûche", "Le sapin", "Le Black Friday", "La raclette", "Poser un lapin", "Avoir le cafard", "Coûter les yeux de la tête", "Tomber dans les pommes", "Avoir un poil dans la main", "Être dans la lune", "Raconter des salades", "Mettre les pieds dans le plat", "Donner sa langue au chat", "Il pleut des cordes", "Avoir le coup de foudre", "Faire la grasse matinée", "Prendre ses jambes à son cou", "Tirer les vers du nez", "Avoir un chat dans la gorge", "Chercher la petite bête", "Têtu comme une mule", "Avoir du pain sur la planche", "Mettre la main à la pâte", "Avoir la chair de poule", "Casser les pieds", "Se creuser la tête"];
+const RDUR=window._RD||120000;
+function relTV(st){const r=st.rel||{},t=st.teams,tm=r.turn||0,col=tm?"var(--blue)":"var(--pink)";
+ const h=`<h1 class="grad" style="font-size:clamp(34px,5vw,64px);margin:0">Le relais</h1>`;
+ if(!r.t0){const fd=r.found||[null,null];return h+`<p class="cons">Toute l'équipe en file, dos à la télé. Seul le premier regarde l'écran et fait deviner au suivant, en parlant. Trouvé ? Il part au fond de la file !</p>
+  ${fd[0]!=null||fd[1]!=null?`<p class="topq">${[0,1].filter(i=>fd[i]!=null).map(i=>`${esc(t[i].n)} : ${fd[i]} mot${fd[i]>1?"s":""}`).join(" · ")}</p>${fd[0]!=null&&fd[1]!=null?`<p class="cons grad" style="font-weight:800">${fd[0]===fd[1]?"Égalité !":esc(t[fd[0]>fd[1]?0:1].n)+" remporte le relais !"}</p>`:""}`:""}
+  ${r.ready?`<p class="topq">Au tour de <b style="color:${col}">${esc(t[tm].n)}</b> : en file !</p>`:""}`}
+ const over=r.end;
+ return h+`<p class="cons" style="margin:0">Au tour de <b style="color:${col}">${esc(t[tm].n)}</b> · ${r.n||0} mot${(r.n||0)>1?"s":""} trouvé${(r.n||0)>1?"s":""}</p>
+  <div class="btcd" id="rcd">${over?"Temps écoulé !":"2:00"}</div>
+  ${over?"":`<div class="rmot" style="border-color:${col}">${esc(MOTS[r.deck[(r.k||0)%r.deck.length]])}</div>`}`}
+function relCon(st){const r=st.rel||{},t=st.teams,tm=r.turn||0;
+ if(!r.deck)return `<div class="box"><h3>Le relais</h3><p class="small muted">Qui joue en premier ? (l'équipe du gagnant de l'escape game)</p><div class="row2"><button class="btn alt" data-rf="0">${esc(t[0].n)}</button><button class="btn alt" data-rf="1">${esc(t[1].n)}</button></div></div>`;
+ if(!r.t0){const both=(r.found||[])[0]!=null&&(r.found||[])[1]!=null;
+  return `<div class="box"><h3>Le relais</h3>${both?`<p>Résultat : ${esc(t[0].n)} ${r.found[0]} · ${esc(t[1].n)} ${r.found[1]}</p><button class="btn alt" id="rrz">Rejouer le relais</button>`:
+  `<p>Au tour de <b>${esc(t[tm].n)}</b>. Quand l'équipe est en file, lance les 2 minutes.</p><button class="btn" id="rgo">Lancer le chrono</button>`}</div>`}
+ const left=RDUR-(Date.now()-r.t0);
+ return `<div class="box"><h3>Le relais · ${esc(t[tm].n)}</h3><p class="small muted">Mot affiché (${r.n||0} trouvé${(r.n||0)>1?"s":""}) :</p><div class="res" style="grid-template-columns:1fr"><b style="font-size:24px">${esc(MOTS[r.deck[(r.k||0)%r.deck.length]])}</b></div>
+  ${r.end||left<=0?`<p style="font-weight:800">Temps écoulé : ${r.n||0} mot${(r.n||0)>1?"s":""}.</p><button class="btn" id="rfin">${(r.found||[])[1-tm]!=null?"Voir le résultat":"Au tour de "+esc(t[1-tm].n)}</button>`:
+  `<button class="btn" id="rok" style="padding:26px;font-size:24px">Trouvé ! +1</button><button class="btn alt" id="rpass">Passer ce mot</button>`}</div>`}
+function bindRel(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+ app.querySelectorAll("[data-rf]").forEach(x=>x.onclick=()=>{const s=get(),d=MOTS.map((_,i)=>i).sort(()=>Math.random()-.5);s.rel={deck:d,k:0,turn:+x.dataset.rf,first:+x.dataset.rf,found:[null,null],ready:true};put(s)});
+ on("rgo",()=>{const s=get();Object.assign(s.rel,{t0:Date.now(),n:0,end:false});put(s)});
+ on("rok",()=>{const s=get(),r=s.rel;if(Date.now()-r.t0>RDUR+1500)return;s.teams[r.turn].s++;r.n=(r.n||0)+1;r.k=(r.k||0)+1;put(s)});
+ on("rpass",()=>{const s=get(),r=s.rel;r.k=(r.k||0)+1;put(s)});
+ on("rfin",()=>{const s=get(),r=s.rel;r.found=r.found||[null,null];r.found[r.turn]=r.n||0;r.k=(r.k||0)+1;r.t0=0;r.end=false;if(r.found[1-r.turn]==null){r.turn=1-r.turn;r.ready=true}else r.ready=false;put(s)});
+ on("rrz",()=>{const s=get();s.rel={};put(s)});
+ const st=get();if(st.rel&&st.rel.t0&&!st.rel.end){const left=RDUR-(Date.now()-st.rel.t0);clearTimeout(window._rT);window._rT=setTimeout(()=>{const s=get();if(s.rel&&s.rel.t0&&!s.rel.end){s.rel.end=true;put(s)}},Math.max(0,left)+100)}}
+let rSeen=0,rLoc=0;
+setInterval(()=>{const st=get(),r=st.rel||{};if(st.view!=="rel"||location.hash.startsWith("#"))return;if(r.t0!==rSeen){rSeen=r.t0;rLoc=Date.now()}
+ const e=document.getElementById("rcd");if(e&&r.t0&&!r.end){const left=Math.max(0,RDUR-(Date.now()-rLoc)),sc=Math.ceil(left/1000);e.textContent=left?Math.floor(sc/60)+":"+String(sc%60).padStart(2,"0"):"Temps écoulé !"}},250);
+/* ===== LES OLYMPIADES : défis physiques, points donnés depuis la console ===== */
+function olyTV(st){const o=st.oly||{},t=st.teams,h=o.h||[],last=h[h.length-1];
+ return `<h1 class="grad" style="font-size:clamp(40px,6.5vw,90px);margin:0">Les olympiades</h1>
+  <p class="cons" style="margin:0">Dernière épreuve ! Des défis de rapidité, manche après manche. Chaque manche gagnée rapporte <b class="grad">${o.p||3} points</b>.</p>
+  <div class="ve" style="margin:1vh 0">🥇</div>
+  ${last?`<div class="vbig" style="border:6px solid ${last.w?"var(--blue)":"var(--pink)"}"><span>Manche ${h.length}</span><b>${esc(t[last.w].n)} remporte la manche !</b><span>+${last.p} points</span></div>`:`<p class="topq">Que les meilleurs gagnent !</p>`}
+  ${h.length?`<p class="cons muted" style="margin:1vh 0 0">Manches gagnées : ${esc(t[0].n)} ${h.filter(x=>x.w===0).length} · ${esc(t[1].n)} ${h.filter(x=>x.w===1).length}</p>`:""}`}
+function olyCon(st){const o=st.oly||{},t=st.teams,h=o.h||[],p=o.p||3;
+ return `<div class="box"><h3>Les olympiades · manche ${h.length+1}</h3><p class="small muted">Points par manche :</p>
+  <div class="tabs">${[1,2,3,5].map(n=>`<button data-op="${n}" class="${p===n?"on":""}">${n} point${n>1?"s":""}</button>`).join("")}</div>
+  <p class="small muted" style="margin-top:12px">Qui a gagné la manche ?</p>
+  <div class="row2"><button class="btn" data-ow="0" style="padding:22px 10px">${esc(t[0].n)}</button><button class="btn" data-ow="1" style="padding:22px 10px">${esc(t[1].n)}</button></div>
+  ${h.length?`<button class="btn alt" id="oun">Annuler la dernière manche</button>`:""}</div>`}
+function bindOly(){app.querySelectorAll("[data-op]").forEach(x=>x.onclick=()=>{const s=get();s.oly=Object.assign({h:[]},s.oly,{p:+x.dataset.op});put(s)});
+ app.querySelectorAll("[data-ow]").forEach(x=>x.onclick=()=>{const s=get(),o=Object.assign({h:[],p:3},s.oly),w=+x.dataset.ow;o.h=(o.h||[]).concat([{w,p:o.p}]);s.teams[w].s+=o.p;s.oly=o;put(s)});
+ const u=document.getElementById("oun");if(u)u.onclick=()=>{const s=get(),o=s.oly,l=o.h.pop();if(l)s.teams[l.w].s-=l.p;put(s)}}
 /* ===== CONSOLE ===== */
 function btCon(st){const b=st.bt||{},t=st.teams,c=BT[(b.c||0)%BT.length],sg=btSong(b),n=(b.i||0)%c[1].length,last=n===c[1].length-1;
  return `<div class="box"><h3>Blind test</h3><button class="btn alt" id="bintro" style="margin:0 0 10px">${b.intro||!st.bt?"Les catégories sont affichées sur la télé":"Afficher toutes les catégories sur la télé"}</button><p class="small muted">Choisis la catégorie pour commencer :</p><div class="tabs">${BT.map((x,i)=>`<button data-bc="${i}" class="${(b.c||0)%BT.length===i?"on":""}">${esc(x[0])}</button>`).join("")}</div>
@@ -399,12 +452,14 @@ function con(){const st=get();if(!st.host){st.host=Date.now();put(st);return}
  <div style="display:flex;justify-content:space-between;align-items:center"><b>Console animatrice</b><a href="#" id="tvl" class="small" style="color:var(--gold)">Écran télé</a></div>
  <h1 class="grad">Le Grand Duel</h1>
  <div class="row2">${t.map((x,i)=>`<div class="sc ${i?"tB":"tA"}"><span>${esc(x.n)}</span><b>${x.s}</b><div class="pm"><button class="minus" data-m="${i}" aria-label="Retirer un point">−1</button><button class="plus" data-p="${i}">+1 point</button></div></div>`).join("")}</div>
- <div class="box"><h3>À la télé</h3><div class="tabs"><button data-v="prog" class="${st.view==="prog"?"on":""}">Les épreuves</button><button data-v="accueil" class="${st.view==="accueil"?"on":""}">Accueil et scores</button><button data-v="bac" class="${st.view==="bac"?"on":""}">Le petit bac</button><button data-v="picto" class="${st.view==="picto"?"on":""}">Pictionary</button><button data-v="top" class="${st.view==="top"?"on":""}">Le top 5</button><button data-v="bt" class="${st.view==="bt"?"on":""}">Blind test</button><button data-v="val" class="${st.view==="val"?"on":""}">La cagnotte</button></div></div>
+ <div class="box"><h3>À la télé</h3><div class="tabs"><button data-v="prog" class="${st.view==="prog"?"on":""}">Les épreuves</button><button data-v="accueil" class="${st.view==="accueil"?"on":""}">Accueil et scores</button><button data-v="bac" class="${st.view==="bac"?"on":""}">Le petit bac</button><button data-v="picto" class="${st.view==="picto"?"on":""}">Pictionary</button><button data-v="top" class="${st.view==="top"?"on":""}">Le top 5</button><button data-v="bt" class="${st.view==="bt"?"on":""}">Blind test</button><button data-v="val" class="${st.view==="val"?"on":""}">La cagnotte</button><button data-v="rel" class="${st.view==="rel"?"on":""}">Le relais</button><button data-v="oly" class="${st.view==="oly"?"on":""}">Les olympiades</button></div></div>
 
  ${st.view==="prog"?`<div class="box"><h3>Les épreuves</h3><p class="small muted">Touche l'épreuve qui arrive : elle s'illumine sur la télé avec « Qui envoyez-vous ? ». Elle se grise une fois jouée.</p>${EPS.map((e,i)=>`<button class="trc ${(st.prog||{}).on===i?"rA":""}" data-eo="${i}"><span>${e.i} ${esc(e.n)}</span><span class="small muted">${esc(e.j)}</span></button>`).join("")}<button class="btn alt" id="eoff">Aucune en surbrillance</button></div>`:""}
  ${st.view==="top"?topCon(st):""}
  ${st.view==="bt"?btCon(st):""}
  ${st.view==="val"?valCon(st):""}
+ ${st.view==="rel"?relCon(st):""}
+ ${st.view==="oly"?olyCon(st):""}
  ${st.view==="picto"?`<div class="box"><h3>Pictionary</h3>${!(st.picto||{}).on?`<p class="small muted">Les deux dessinateurs scannent le QR code de leur équipe sur la télé. Quand ils sont prêts, démarre : le film s'affiche sur leur téléphone.</p><button class="btn" id="pgo">Démarrer</button>`:`<p class="small muted">Film n° ${((st.picto.i||0)%FILMS.length)+1} à faire deviner :</p><div class="res" style="grid-template-columns:1fr"><b style="font-size:30px">${esc(FILMS[(st.picto.i||0)%FILMS.length])}</b></div>
    <div class="row2" style="margin-top:6px"><button class="btn" data-f="0">${esc(t[0].n)} a trouvé</button><button class="btn" data-f="1">${esc(t[1].n)} a trouvé</button></div>
    <button class="btn alt" id="pnx">Personne : film suivant</button><button class="btn alt" id="pst" style="margin-top:18px">Arrêter le Pictionary</button>`}</div>`:""}
@@ -423,6 +478,8 @@ function con(){const st=get();if(!st.host){st.host=Date.now();put(st);return}
  {const e=document.getElementById("eoff");if(e)e.onclick=()=>{const s=get(),g=s.prog||{},dn=(g.done||[]).slice();if(g.on!=null&&g.on>=0&&!dn.includes(g.on))dn.push(g.on);s.prog={on:-1,done:dn};put(s)}}
  if(st.view==="bt")bindBt();
  if(st.view==="val")bindVal();
+ if(st.view==="rel")bindRel();
+ if(st.view==="oly")bindOly();
  const nextFilm=s=>{s.picto.i=(s.picto.i||0)+1;s.picto.r=(s.picto.r||0)+1;clearSide("a");clearSide("b")};
  const pg=document.getElementById("pgo");if(pg)pg.onclick=()=>{const s=get();s.picto=Object.assign({i:Math.floor(Math.random()*FILMS.length),r:1},s.picto||{},{on:true});clearSide("a");clearSide("b");put(s)};
  app.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>{const s=get();s.teams[+x.dataset.f].s++;nextFilm(s);put(s)});
