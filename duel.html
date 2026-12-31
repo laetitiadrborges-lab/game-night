@@ -20,6 +20,12 @@ button,input{font:inherit}button{cursor:pointer;min-height:44px}
 .muted{color:var(--mut)}.small{font-size:14px}
 input[type=text]{width:100%;font-size:18px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bteq{display:flex;gap:1vw;align-items:flex-end;height:18vh;margin:2vh 0}.bteq i{display:block;width:2.2vw;border-radius:99px;background:linear-gradient(#ffd36b,#ff3d8b);animation:eq .9s ease-in-out infinite alternate}
+@keyframes eq{from{height:15%}to{height:100%}}.bteq i:nth-child(2n){animation-delay:-.3s}.bteq i:nth-child(3n){animation-delay:-.6s}
+.btcd{font-family:Shrikhand,serif;font-size:clamp(50px,9vw,120px);color:var(--gold);line-height:1}
+.btrv{display:flex;gap:3vw;align-items:center;background:#fff6e6;color:#2a1240;border-radius:22px;padding:2vh 2vw;border:6px solid transparent}
+.btrv img{width:24vh;height:24vh;border-radius:14px;object-fit:cover;background:#ddd}.btrv b{display:block;font-size:clamp(26px,3.6vw,52px)}.btrv span{font-size:clamp(20px,2.6vw,36px)}
+.unl{position:fixed;inset:0;background:#0d0623e6;display:flex;align-items:center;justify-content:center;z-index:9;font-size:clamp(24px,3vw,40px);font-weight:800;color:var(--gold);text-align:center;padding:5vw;cursor:pointer}
 </style>
 </head>
 <body>
@@ -50,6 +56,14 @@ input[type=text]{width:100%;font-size:18px;padding:12px;border-radius:12px;borde
 .padw{max-width:700px;margin:0 auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:100vh}
 .padh{display:flex;flex-direction:column;align-items:center;text-align:center}.padh b{font:clamp(26px,7vw,40px)/1.1 Shrikhand,serif;color:var(--gold)}
 .padc{width:100%;aspect-ratio:4/3;background:#fff;border-radius:16px;touch-action:none;display:block}
+.topq{font-size:clamp(22px,3.4vw,44px);font-weight:800;margin:0;max-width:1100px}
+.tops{display:flex;flex-direction:column;gap:.8vh;width:min(900px,90vw)}
+.trow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2vw;background:#fff6e6;color:#2a1240;border-radius:16px;padding:.4vh 2vw;font-size:clamp(18px,2.4vw,30px);font-weight:800;text-align:left}
+.trow .tn{font:clamp(24px,3.4vw,44px)/1 Shrikhand,serif;color:#7a5a9a}.trow .tp{font-size:.6em;color:#7a5a9a}
+.trow.rA{background:#ffd0e2;border-left:10px solid var(--pink)}.trow.rB{background:#d6ebff;border-left:10px solid var(--blue)}.trow.rN{background:#e8e2f0}
+.xx{color:#ff5a5a;font:clamp(30px,4vw,54px)/1 Shrikhand,serif;margin-left:10px}
+.trc{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border-radius:12px;border:1px solid var(--line);background:var(--deep);color:var(--ink);padding:10px 12px;margin-top:6px;font-weight:700}
+.trc.rA{border-color:var(--pink)}.trc.rB{border-color:var(--blue)}.trc[disabled]{opacity:.7}
 /* console */
 .con{max-width:560px;margin:0 auto;padding:18px 16px 40px}
 .box{border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--card);margin:14px 0}
@@ -78,6 +92,56 @@ const PATH="duel/state";
 const LETTRES="ABCDEFGHIJLMNOPRSTV".split("");
 const CATS=["Un prénom","Un pays","Une ville","Un animal","Un fruit ou un légume","Un métier","Une marque","Un film","Une série","Un chanteur ou une chanteuse","Un sport","Un objet de la maison","Un plat","Une boisson","Une célébrité","Un personnage de dessin animé","Un vêtement","Une partie du corps","Un instrument de musique","Un moyen de transport","Un dessert","Une émission de télé","Un jeu de société","Une capitale","Quelque chose qu'on emporte en vacances","Quelque chose de rouge","Un cadeau nul","Quelque chose qu'on trouve dans un frigo"];
 const SPIN=3200;
+/* ===== CONTENU : Top 5 (rang 1 = 5 points … rang 5 = 1 point) ===== */
+const TOPS=[
+ ["Les 5 pays les plus peuplés du monde",["Inde","Chine","États-Unis","Indonésie","Pakistan"]],
+ ["Les 5 plus grandes planètes du système solaire",["Jupiter","Saturne","Uranus","Neptune","Terre"]],
+ ["Les 5 villes les plus peuplées de France",["Paris","Marseille","Lyon","Toulouse","Nice"]],
+ ["Les 5 plus hauts sommets du monde",["Everest","K2","Kangchenjunga","Lhotse","Makalu"]],
+ ["Les 5 premiers présidents de la Ve République",["Charles de Gaulle","Georges Pompidou","Valéry Giscard d'Estaing","François Mitterrand","Jacques Chirac"]],
+ ["Les 5 plus grands pays d'Afrique",["Algérie","RD Congo","Soudan","Libye","Tchad"]],
+ ["Les 5 planètes les plus proches du Soleil",["Mercure","Vénus","Terre","Mars","Jupiter"]],
+ ["Les 5 plus grandes îles du monde",["Groenland","Nouvelle-Guinée","Bornéo","Madagascar","Terre de Baffin"]],
+ ["Les 5 premières couleurs de l'arc-en-ciel",["Rouge","Orange","Jaune","Vert","Bleu"]],
+ ["Les 5 premiers signes du zodiaque",["Bélier","Taureau","Gémeaux","Cancer","Lion"]],
+ ["Les 5 pays les plus peuplés d'Amérique du Sud",["Brésil","Colombie","Argentine","Pérou","Venezuela"]],
+ ["Les 5 pays les plus médaillés aux JO de Paris 2024",["États-Unis","Chine","Grande-Bretagne","France","Australie"]],
+ ["Les 5 premières villes hôtes des JO d'été",["Athènes (1896)","Paris (1900)","Saint-Louis (1904)","Londres (1908)","Stockholm (1912)"]],
+ ["Les 5 premiers pays organisateurs de la Coupe du monde de football",["Uruguay (1930)","Italie (1934)","France (1938)","Brésil (1950)","Suisse (1954)"]],
+ ["Les 5 premiers films Pixar",["Toy Story","1001 pattes","Toy Story 2","Monstres et Cie","Le Monde de Nemo"]],
+ ["Les 5 premiers longs métrages Disney",["Blanche-Neige et les Sept Nains","Pinocchio","Fantasia","Dumbo","Bambi"]],
+ ["Les 5 premiers héros Marvel à avoir leur propre film",["Iron Man","Hulk","Thor","Captain America","Ant-Man"]],
+ ["Les 5 premières cases du Monopoly après « Départ »",["Boulevard de Belleville","Caisse de communauté","Rue Lecourbe","Impôts sur le revenu","Gare Montparnasse"]],
+ ["Les 5 premières lettres du clavier d'ordinateur",["A","Z","E","R","T"]],
+ ["Les 5 premières notes de la gamme",["Do","Ré","Mi","Fa","Sol"]],
+ ["Les 5 plus grands pays d'Amérique du Sud",["Brésil","Argentine","Pérou","Colombie","Bolivie"]],
+ ["Les 5 premiers présidents des États-Unis",["George Washington","John Adams","Thomas Jefferson","James Madison","James Monroe"]]
+];
+/* ===== CONTENU : Blind test ===== */
+const BT=[
+ ["Années 80",[["Michael Jackson","Billie Jean"],["Cyndi Lauper","Girls Just Want to Have Fun"],["Whitney Houston","I Wanna Dance with Somebody"],["Jean-Jacques Goldman","Quand la musique est bonne"]]],
+ ["Années 90",[["Spice Girls","Wannabe"],["Backstreet Boys","Everybody"],["Britney Spears","...Baby One More Time"],["Lou Bega","Mambo No. 5"],["Eiffel 65","Blue (Da Ba Dee)"]]],
+ ["Années 2000",[["Shakira","Hips Don't Lie"],["Beyoncé","Crazy in Love"],["Outkast","Hey Ya!"],["The Black Eyed Peas","I Gotta Feeling"],["Daft Punk","One More Time"],["Lady Gaga","Poker Face"],["Magic System","1er Gaou"],["Diam's","La Boulette"]]],
+ ["Années 2010",[["Pharrell Williams","Happy"],["Mark Ronson","Uptown Funk"],["Stromae","Alors on danse"],["Luis Fonsi","Despacito"],["Maître Gims","Bella"],["Psy","Gangnam Style"],["Ed Sheeran","Shape of You"],["Christine and the Queens","Christine"]]],
+ ["Années 2020",[["The Weeknd","Blinding Lights"],["Dua Lipa","Levitating"],["Aya Nakamura","Djadja"],["Harry Styles","As It Was"],["Miley Cyrus","Flowers"],["Angèle","Balance ton quoi"],["Sabrina Carpenter","Espresso"],["Imagine Dragons","Believer"]]],
+ ["Classiques de soirée française",[["Claude François","Alexandrie Alexandra"],["Patrick Hernandez","Born to Be Alive"],["Gilbert Montagné","On va s'aimer"],["Joe Dassin","Les Champs-Élysées"],["Les Rita Mitsouko","Marcia Baïla"],["Desireless","Voyage, voyage"],["Zouk Machine","Maldòn"],["Vianney","Je m'en vais"]]]
+];
+const BTDUR=30000;
+/* extraits de 30 s d'Apple (iTunes), chargés à la demande */
+const BTC={};
+function btFind(a,t){const k=a+"|"+t;if(BTC[k])return BTC[k];
+ BTC[k]=new Promise(res=>{const cb="itcb"+Math.random().toString(36).slice(2),sc=document.createElement("script");let done=false;
+  const end=v=>{if(done)return;done=true;try{delete window[cb]}catch(e){}sc.remove();if(!v)delete BTC[k];res(v)};
+  window[cb]=d=>{const r=((d&&d.results)||[]).find(x=>x.previewUrl);end(r?{url:r.previewUrl,art:(r.artworkUrl100||"").replace("100x100","600x600")}:null)};
+  sc.onerror=()=>end(null);setTimeout(()=>end(null),8000);
+  sc.src="https://itunes.apple.com/search?term="+encodeURIComponent(a+" "+t)+"&media=music&entity=song&limit=5&country=FR&callback="+cb;document.head.appendChild(sc)});
+ return BTC[k]}
+function btSong(b){const c=BT[(b.c||0)%BT.length];return c[1][(b.i||0)%c[1].length]}
+const AUD=new Audio();AUD.preload="auto";window._aud=AUD;let btPlayed=0,btT0=0,btOk=null;
+function btAudio(){const st=get(),b=st.bt||{};if(location.hash===HOST||location.hash.startsWith("#dessin"))return;
+ if(st.view!=="bt"||!b.play||b.rev){if(!AUD.paused)AUD.pause();return}
+ if(b.play===btPlayed)return;btPlayed=b.play;btT0=Date.now();btOk=null;const s=btSong(b);
+ btFind(s[0],s[1]).then(r=>{if(btPlayed!==b.play)return;if(!r){btOk=false;draw();return}btOk=true;AUD.src=r.url;AUD.currentTime=0;AUD.play().catch(()=>{window._unl=false;draw()});draw()})}
 /* ===== CONTENU : Pictionary ===== */
 const FILMS=["Titanic","Le Roi Lion","Harry Potter","La Reine des neiges","Jurassic Park","Shrek","Toy Story","Avatar","Le Seigneur des anneaux","Star Wars","Spider-Man","Batman","Cendrillon","Les Dents de la mer","King Kong","Pirates des Caraïbes","Ratatouille","Le Monde de Nemo","Retour vers le futur","E.T.","SOS Fantômes","Aladdin","La Belle et la Bête","Le Livre de la jungle","Cars","Là-haut","Astérix et Obélix","Bienvenue chez les Ch'tis","Les Visiteurs","Squid Game","Stranger Things","La Casa de papel","Friends","Game of Thrones","Mercredi","Bob l'éponge","Les Simpson"]; // durée du défilement (ms)
 
@@ -114,10 +178,23 @@ function tv(){const st=get();
  else if(st.view==="picto"){const p=st.picto||{};body=`<h1 class="grad" style="font-size:clamp(34px,5vw,64px)">Pictionary</h1>
    <div class="boards">${["a","b"].map((sd,i)=>`<div class="board ${i?"bB":"bA"}"><div class="bt">${esc(st.teams[i].n)}</div><div class="bc"><canvas id="cv-${sd}"></canvas>${p.on?"":`<div class="bq"><div id="q-${sd}" style="background:#fff;padding:8px;border-radius:12px"></div><p>Dessinateur de ${esc(st.teams[i].n)} : scanne ce QR code</p></div>`}</div></div>`).join("")}</div>
    <p class="cons muted">${p.on?"Devinez le film dessiné par votre coéquipier !":"Les dessinateurs scannent le QR code de leur équipe."}</p>`}
+
+ else if(st.view==="top"){const tp=st.top||{},q=TOPS[(tp.q||0)%TOPS.length],rv=tp.rv||[];body=`<h1 class="grad" style="font-size:clamp(34px,5vw,64px)">Le top 5</h1>
+   ${tp.on?`<p class="topq">${esc(q[0])}</p><div class="tops">${q[1].map((a,i)=>{const r=rv[i];return `<div class="trow ${r===0?"rA":r===1?"rB":r===2?"rN":""}"><span class="tn">${i+1}</span><span class="ta">${r!=null?esc(a):"?"}</span><span class="tp">${5-i} pt${i<4?"s":""}</span></div>`}).join("")}</div>
+   <p class="cons" id="turn">${rv.filter(x=>x!=null).length===5?"Classement terminé !":`À <b style="color:${tp.turn?"var(--blue)":"var(--pink)"}">${esc(st.teams[tp.turn||0].n)}</b> de répondre`}${tp.x?` <span class="xx">✗</span>`:""}</p>`:`<p class="cons muted">Un joueur par équipe. Trouvez le classement : la 1re place vaut 5 points, la 5e vaut 1 point.</p>${tp.draw?`<p class="cons">Tirage au sort… <b class="grad" style="font-size:1.4em">${esc(st.teams[tp.first||0].n)}</b> commence !</p>`:""}`}`}
+ else if(st.view==="bt"){const b=st.bt||{},c=BT[(b.c||0)%BT.length],sg=btSong(b),n=(b.i||0)%c[1].length;body=`<h1 class="grad" style="font-size:clamp(34px,5vw,64px)">Blind test</h1>
+   <p class="topq" style="margin:0">${esc(c[0])} <span class="muted" style="font-size:.6em">· chanson ${n+1} sur ${c[1].length}</span></p>
+   ${b.rev?`<div class="btrv" style="border-color:${b.w===0?"var(--pink)":b.w===1?"var(--blue)":"transparent"}"><img id="btart" alt=""><div><b>${esc(sg[1])}</b><span>${esc(sg[0])}</span>${b.w===0||b.w===1?`<p style="margin:8px 0 0;font-weight:800;color:${b.w?"#2f6fc0":"#d41f6c"}">Point pour ${esc(st.teams[b.w].n)} !</p>`:""}</div></div>`
+   :b.play?`<div class="bteq">${"<i></i>".repeat(9)}</div><div class="btcd" id="btcd">30</div><p class="cons" id="btmsg">Le premier qui trouve le titre ou l'artiste marque le point !</p>`
+   :`<p class="cons">Chaque équipe envoie son joueur pour la catégorie <b class="grad">${esc(c[0])}</b>.</p><p class="cons muted">Prêts ? L'extrait arrive…</p>`}`}
  else body=`<h1 class="grad" style="font-size:clamp(56px,11vw,140px)">Le Grand Duel</h1><p class="cons muted">Que la meilleure équipe gagne !</p>`;
  app.innerHTML=`<div class="tv"><main>${body}</main>${scoreBar(st)}</div>`;
+ if(st.view==="bt"){const b=st.bt||{};if(window._unl!==true)app.insertAdjacentHTML("beforeend",`<div class="unl" id="unl">Touche l'écran une fois pour activer le son du blind test 🔊</div>`);const u=document.getElementById("unl");if(u)u.onclick=()=>{window._unl=true;AUD.play().then(()=>{if(!(st.bt||{}).play||(st.bt||{}).rev)AUD.pause()}).catch(()=>{});btPlayed=0;u.remove();btAudio()};
+  if(b.rev){const sg=btSong(b);btFind(sg[0],sg[1]).then(r=>{const im=document.getElementById("btart");if(im&&r&&r.art)im.src=r.art})}btTick()}
  if(st.view==="picto"){if(!(st.picto||{}).on){qr("q-a",base()+"#dessin-a",140);qr("q-b",base()+"#dessin-b",140)}paintBoards()}
  tick()}
+function btTick(){const e=document.getElementById("btcd");if(!e)return;const r=Math.max(0,Math.ceil((BTDUR-(Date.now()-btT0))/1000));e.textContent=btOk===false?"?":r;const m=document.getElementById("btmsg");if(m&&btOk===false)m.textContent="Extrait introuvable : passe à la chanson suivante.";if(r===0&&!AUD.paused)AUD.pause()}
+setInterval(()=>{btAudio();btTick()},250);
 /* dessine les traits reçus sur les deux ardoises de la télé */
 function paintBoards(){const st=get();if(st.view!=="picto"||location.hash===HOST||location.hash.startsWith("#dessin"))return;const r=(st.picto||{}).r||0;
  ["a","b"].forEach(sd=>{const c=document.getElementById("cv-"+sd);if(!c)return;const w=c.clientWidth,h=c.clientHeight;if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;const x=c.getContext("2d");x.clearRect(0,0,w,h);x.lineCap="round";x.lineJoin="round";x.strokeStyle="#1b1030";x.lineWidth=Math.max(3,w/150);
@@ -134,14 +211,55 @@ function tick(){const st=get();if(location.hash===HOST||st.view!=="bac"||!st.bac
  else{vc.textContent=b.C;if(rc.classList.contains("spin")){rc.classList.remove("spin");rc.classList.add("stop")}cn.textContent="Le premier qui donne une réponse fait marquer son équipe !"}}
 setInterval(tick,60);
 
+
+/* ===== TOP 5 : console ===== */
+function topCon(st){const tp=st.top||{},t=st.teams,q=TOPS[(tp.q||0)%TOPS.length],rv=tp.rv||[];
+ if(!tp.on)return `<div class="box"><h3>Le top 5</h3><p class="small muted">Classement n° ${((tp.q||0)%TOPS.length)+1} : ${esc(q[0])}</p>
+  <p class="small muted">Qui commence ?</p><div class="row2"><button class="btn alt" data-tf="0">${esc(t[0].n)}</button><button class="btn alt" data-tf="1">${esc(t[1].n)}</button></div><button class="btn alt" id="tdraw">Tirage au sort</button>
+  ${tp.draw?`<p style="margin:10px 0 0">Tirage : <b style="color:var(--gold)">${esc(t[tp.first||0].n)}</b> commence.</p>`:""}
+  <button class="btn" id="tgo">Afficher le classement</button><button class="btn alt" id="tsk">Changer de classement</button></div>`;
+ return `<div class="box"><h3>Le top 5</h3><p style="font-weight:800">${esc(q[0])}</p>
+  <p class="small">Main à : <b style="color:${tp.turn?"var(--blue)":"var(--pink)"}">${esc(t[tp.turn||0].n)}</b></p>
+  <p class="small muted">Touche une réponse quand elle est trouvée : les points vont à l'équipe qui a la main.</p>
+  ${q[1].map((a,i)=>{const r=rv[i];return `<button class="trc ${r===0?"rA":r===1?"rB":r===2?"rN":""}" data-ta="${i}"${r!=null?" disabled":""}><span>${i+1}. ${esc(a)}</span><b>${r===0?esc(t[0].n):r===1?esc(t[1].n):r===2?"révélé":(5-i)+(i<4?" pts":" pt")}</b></button>`}).join("")}
+  <button class="btn alt" id="tko">Mauvaise réponse : la main passe</button>
+  <div class="row2"><button class="btn alt" id="tall">Tout révéler</button><button class="btn alt" id="tnext">Classement suivant</button></div></div>`}
+function bindTop(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+ app.querySelectorAll("[data-tf]").forEach(x=>x.onclick=()=>{const s=get();s.top=Object.assign({q:0},s.top,{first:+x.dataset.tf,draw:false});put(s)});
+ on("tdraw",()=>{const s=get();s.top=Object.assign({q:0},s.top,{first:Math.random()<.5?0:1,draw:true});put(s)});
+ on("tgo",()=>{const s=get(),o=s.top||{};s.top={q:o.q||0,on:true,turn:o.first||0,rv:[null,null,null,null,null],x:0};put(s)});
+ on("tsk",()=>{const s=get();s.top=Object.assign({},s.top,{q:((s.top||{}).q||0)+1});put(s)});
+ app.querySelectorAll("[data-ta]").forEach(x=>x.onclick=()=>{const s=get(),tp=s.top,i=+x.dataset.ta;if(tp.rv[i]!=null)return;tp.rv[i]=tp.turn;s.teams[tp.turn].s+=5-i;tp.x=0;put(s)});
+ on("tko",()=>{const s=get(),tp=s.top;tp.turn=tp.turn?0:1;tp.x=Date.now();put(s)});
+ on("tall",()=>{const s=get(),tp=s.top;tp.rv=tp.rv.map(r=>r==null?2:r);put(s)});
+ on("tnext",()=>{const s=get(),tp=s.top;s.top={q:(tp.q||0)+1,on:false,first:tp.turn?0:1};put(s)});
+}
 /* ===== CONSOLE ===== */
+function btCon(st){const b=st.bt||{},t=st.teams,c=BT[(b.c||0)%BT.length],sg=btSong(b),n=(b.i||0)%c[1].length,last=n===c[1].length-1;
+ return `<div class="box"><h3>Blind test</h3><p class="small muted">Catégorie :</p><div class="tabs">${BT.map((x,i)=>`<button data-bc="${i}" class="${(b.c||0)%BT.length===i?"on":""}">${esc(x[0])}</button>`).join("")}</div>
+ <p class="small muted" style="margin-top:12px">Chanson ${n+1} sur ${c[1].length} :</p><div class="res" style="grid-template-columns:1fr"><b style="font-size:22px">${esc(sg[1])}</b><span>${esc(sg[0])}</span><span class="small" id="btst">Recherche de l'extrait…</span></div>
+ ${b.rev?``:`<button class="btn" id="bplay">${b.play?"Relancer l'extrait":"Lancer l'extrait"}</button>`}
+ ${b.play&&!b.rev?`<div class="row2" style="margin-top:6px"><button class="btn" data-bw="0">${esc(t[0].n)} a trouvé</button><button class="btn" data-bw="1">${esc(t[1].n)} a trouvé</button></div><button class="btn alt" id="bnone">Personne : révéler</button>`:""}
+ ${b.rev?`<button class="btn" id="bnext">${last?"Catégorie suivante":"Chanson suivante"}</button>`:""}</div>`}
+function bindBt(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};const st=get(),b=st.bt||{};
+ const sg=btSong(b);btFind(sg[0],sg[1]).then(r=>{const e=document.getElementById("btst");if(e)e.textContent=r?"Extrait prêt ✓":"Extrait introuvable ✗ (passe à la suivante)"});
+ app.querySelectorAll("[data-bc]").forEach(x=>x.onclick=()=>{const s=get();s.bt={c:+x.dataset.bc,i:0,play:0,rev:false};put(s)});
+ on("bplay",()=>{const s=get();s.bt=Object.assign({c:0,i:0},s.bt,{play:Date.now(),rev:false,w:null});put(s)});
+ app.querySelectorAll("[data-bw]").forEach(x=>x.onclick=()=>{const s=get(),w=+x.dataset.bw;s.teams[w].s++;s.bt=Object.assign({},s.bt,{rev:true,w});put(s)});
+ on("bnone",()=>{const s=get();s.bt=Object.assign({},s.bt,{rev:true,w:-1});put(s)});
+ on("bnext",()=>{const s=get(),o=s.bt||{},c=BT[(o.c||0)%BT.length],n=(o.i||0)%c[1].length;s.bt=n===c[1].length-1?{c:((o.c||0)+1)%BT.length,i:0,play:0,rev:false}:{c:o.c||0,i:n+1,play:0,rev:false};put(s)});
+ // précharge les extraits de la catégorie
+ BT[(b.c||0)%BT.length][1].forEach(x=>btFind(x[0],x[1]))}
+
 function con(){const st=get();if(!st.host){st.host=Date.now();put(st);return}
  const t=st.teams,b=st.bac,spinning=b&&Date.now()-b.t0<SPIN;
  app.innerHTML=`<div class="con">
  <div style="display:flex;justify-content:space-between;align-items:center"><b>Console animatrice</b><a href="#" id="tvl" class="small" style="color:var(--gold)">Écran télé</a></div>
  <h1 class="grad">Le Grand Duel</h1>
  <div class="row2">${t.map((x,i)=>`<div class="sc ${i?"tB":"tA"}"><span>${esc(x.n)}</span><b>${x.s}</b><div class="pm"><button class="minus" data-m="${i}" aria-label="Retirer un point">−1</button><button class="plus" data-p="${i}">+1 point</button></div></div>`).join("")}</div>
- <div class="box"><h3>À la télé</h3><div class="tabs"><button data-v="accueil" class="${st.view==="accueil"?"on":""}">Accueil et scores</button><button data-v="bac" class="${st.view==="bac"?"on":""}">Le petit bac</button><button data-v="picto" class="${st.view==="picto"?"on":""}">Pictionary</button></div></div>
+ <div class="box"><h3>À la télé</h3><div class="tabs"><button data-v="accueil" class="${st.view==="accueil"?"on":""}">Accueil et scores</button><button data-v="bac" class="${st.view==="bac"?"on":""}">Le petit bac</button><button data-v="picto" class="${st.view==="picto"?"on":""}">Pictionary</button><button data-v="top" class="${st.view==="top"?"on":""}">Le top 5</button><button data-v="bt" class="${st.view==="bt"?"on":""}">Blind test</button></div></div>
+ ${st.view==="top"?topCon(st):""}
+ ${st.view==="bt"?btCon(st):""}
  ${st.view==="picto"?`<div class="box"><h3>Pictionary</h3>${!(st.picto||{}).on?`<p class="small muted">Les deux dessinateurs scannent le QR code de leur équipe sur la télé. Quand ils sont prêts, démarre : le film s'affiche sur leur téléphone.</p><button class="btn" id="pgo">Démarrer</button>`:`<p class="small muted">Film n° ${((st.picto.i||0)%FILMS.length)+1} à faire deviner :</p><div class="res" style="grid-template-columns:1fr"><b style="font-size:30px">${esc(FILMS[(st.picto.i||0)%FILMS.length])}</b></div>
    <div class="row2" style="margin-top:6px"><button class="btn" data-f="0">${esc(t[0].n)} a trouvé</button><button class="btn" data-f="1">${esc(t[1].n)} a trouvé</button></div>
    <button class="btn alt" id="pnx">Personne : film suivant</button><button class="btn alt" id="pst" style="margin-top:18px">Arrêter le Pictionary</button>`}</div>`:""}
@@ -155,6 +273,8 @@ function con(){const st=get();if(!st.host){st.host=Date.now();put(st);return}
  app.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const s=get();s.teams[+x.dataset.m].s=Math.max(0,s.teams[+x.dataset.m].s-1);put(s)});
  app.querySelectorAll("[data-v]").forEach(x=>x.onclick=()=>{const s=get();s.view=x.dataset.v;put(s)});
  const sp=document.getElementById("spin");if(sp)sp.onclick=()=>{const s=get(),prev=s.bac||{};let L,C;do{L=pick(LETTRES);C=pick(CATS)}while(L===prev.L&&C===prev.C);s.bac={t0:Date.now()+400,L,C};put(s);setTimeout(draw,SPIN+500)};
+ bindTop();
+ if(st.view==="bt")bindBt();
  const nextFilm=s=>{s.picto.i=(s.picto.i||0)+1;s.picto.r=(s.picto.r||0)+1;clearSide("a");clearSide("b")};
  const pg=document.getElementById("pgo");if(pg)pg.onclick=()=>{const s=get();s.picto=Object.assign({i:Math.floor(Math.random()*FILMS.length),r:1},s.picto||{},{on:true});clearSide("a");clearSide("b");put(s)};
  app.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>{const s=get();s.teams[+x.dataset.f].s++;nextFilm(s);put(s)});
