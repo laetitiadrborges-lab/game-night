@@ -120,7 +120,7 @@ function join(){
  <label for="nm" class="small muted">Ton prénom</label><input type="text" id="nm" maxlength="20" autocomplete="given-name" style="text-transform:none;letter-spacing:0">
  <button class="btn" id="go">Entrer dans le jeu</button>
  <div class="note"><b>Les règles.</b> Chacun pour soi. Chaque épreuve est accessible dès le début, dans l'ordre que tu veux. Interdit de déplacer, d'emporter ou d'abîmer un indice. Une mauvaise réponse bloque l'épreuve 1 minute. Chaque coup de pouce te retire 20 minutes de temps de jeu.</div>`;
- const go=()=>{const v=document.getElementById("nm").value.trim();if(v){S.name=v;save();draw()}};
+ const go=()=>{const v=document.getElementById("nm").value.trim();if(v){S.name=v;save();report();draw()}};
  document.getElementById("go").onclick=go;document.getElementById("nm").onkeydown=e=>{if(e.key==="Enter")go()};
 }
 
@@ -158,13 +158,13 @@ function ep(){
  ${p.q?qBlock(d):""}
  ${!p.h.length||(d&&!nh)?"":`<h3 style="margin-top:22px">Besoin d'aide ?</h3>${hints}`}`;
  const qb=document.getElementById("qb");if(qb)qb.onclick=sendQ;const qt=document.getElementById("qt");if(qt){qt.oninput=()=>{qDraft=qt.value};qt.onkeydown=e=>{if(e.key==="Enter")sendQ()}}
- const hbind=()=>{const a=document.getElementById("ha"),y=document.getElementById("hy"),n=document.getElementById("hn");if(a)a.onclick=()=>{ask=true;draw()};if(y)y.onclick=()=>{S.hint[cur]=nh+1;ask=false;save();draw()};if(n)n.onclick=()=>{ask=false;draw()}};hbind();
+ const hbind=()=>{const a=document.getElementById("ha"),y=document.getElementById("hy"),n=document.getElementById("hn");if(a)a.onclick=()=>{ask=true;draw()};if(y)y.onclick=()=>{S.hint[cur]=nh+1;ask=false;save();report();draw()};if(n)n.onclick=()=>{ask=false;draw()}};hbind();
  bad=false;
  const back=()=>{view="hub";draw()};
  document.getElementById("bk").onclick=back;if(d){document.getElementById("bk2").onclick=back;return}
  const inp=document.getElementById("ans");
  const go=()=>{const v=norm(inp.value);if(!v)return;
-  if(p.a.some(a=>norm(a)===v)){S.solved[cur]=Date.now();S.order.push(cur);save();confetti(40);msg="";draw()}
+  if(p.a.some(a=>norm(a)===v)){S.solved[cur]=Date.now();S.order.push(cur);save();report();confetti(40);msg="";draw()}
   else{S.lock[cur]=Date.now()+(p.q?QW():LOCK());save();msg="";bad=true;draw()}};
  document.getElementById("ok").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
 }
@@ -183,7 +183,7 @@ function final(){
  app.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>{if(fin.length<N){fin.push(+b.dataset.i);draw()}});
  document.getElementById("del").onclick=()=>{fin.pop();draw()};
  document.getElementById("ok").onclick=()=>{const w=fin.map(i=>L[i]).join("");
-  if(w===MOT){S.won=Date.now();save();confetti(140)}else{S.lock.f=Date.now()+LOCK();fin=[];save()}draw()};
+  if(w===MOT){S.won=Date.now();save();report();confetti(140)}else{S.lock.f=Date.now()+LOCK();fin=[];save()}draw()};
 }
 
 function confetti(n){const c=document.getElementById("conf"),col=["#ffd36b","#ff3d8b","#5ef2c4","#fff6e6","#b48cff"];
@@ -191,7 +191,7 @@ function confetti(n){const c=document.getElementById("conf"),col=["#ffd36b","#ff
  c.innerHTML=Array.from({length:n},()=>`<i style="left:${Math.random()*100}%;background:${col[Math.random()*5|0]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s"></i>`).join("");
  setTimeout(()=>c.innerHTML="",4200)}
 
-function draw(){window._ge=gameEnd();if(location.hash===HOST)return host();if(location.hash==="#qr")return qrScreen();if(!S.name)return join();if(!gameEnd()&&!S.won){app.innerHTML=`<div class="top"><div>Joueur : <b>${esc(S.name)}</b></div></div><h1>Escape 2026</h1><div class="win"><h2>Patience…</h2><p class="muted">La partie n'a pas encore commencé. Laëtitia va bientôt la lancer.</p></div>${CFG.prod?"":`<button class="btn alt" id="tl">Prototype : lancer une partie de test (3 h)</button><p class="small muted">Sur ton site, c'est toi qui lanceras la partie depuis ta console.</p>`}`;const tl=document.getElementById("tl");if(tl)tl.onclick=()=>{setCfg({end:Date.now()+180*6e4});draw()};return}if(!S.won&&left()<=0){app.innerHTML=`<div class="win"><h2>Temps écoulé</h2><p class="muted">Tu restes bloqué en 2026… Tu avais trouvé ${nSolved()} lettre${nSolved()>1?"s":""} sur ${N}.</p></div>`;return}if(view==="ep")return ep();if(view==="final")return final();hub()}
+function draw(){window._ge=gameEnd();if(location.hash===HOST)return host();if(location.hash==="#qr")return qrScreen();if(location.hash!=="#jouer")return tv();syncGame();if(!S.name)return join();if(!gameEnd()&&!S.won){app.innerHTML=`<div class="top"><div>Joueur : <b>${esc(S.name)}</b></div></div><h1>Escape 2026</h1><div class="win"><h2>Patience…</h2><p class="muted">La partie n'a pas encore commencé. Laëtitia va bientôt la lancer.</p></div>${CFG.prod?"":`<button class="btn alt" id="tl">Prototype : lancer une partie de test (3 h)</button><p class="small muted">Sur ton site, c'est toi qui lanceras la partie depuis ta console.</p>`}`;const tl=document.getElementById("tl");if(tl)tl.onclick=()=>{setCfg(Object.assign({},gameCfg(),{end:Date.now()+180*6e4,id:Date.now().toString(36)}));draw()};return}if(!S.won&&left()<=0){app.innerHTML=`<div class="win"><h2>Temps écoulé</h2><p class="muted">Tu restes bloqué en 2026… Tu avais trouvé ${nSolved()} lettre${nSolved()>1?"s":""} sur ${N}.</p></div>`;return}if(view==="ep")return ep();if(view==="final")return final();hub()}
 
 /* rafraîchit chronos, blocages et coups de pouce sans toucher à la saisie */
 setInterval(()=>{
@@ -221,7 +221,14 @@ let GC={};const CK="escape2026-cfg";
 function gameCfg(){if(CFG.fb)return GC||{};try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return {}}}
 function gameEnd(){return gameCfg().end||0}
 function setCfg(c){if(CFG.fb){GC=c;fetch(CFG.fb+"/escape2026/cfg.json",{method:"PUT",body:JSON.stringify(c)}).catch(()=>{})}else{try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}}}
-function pull(){if(!CFG.fb)return;fetch(CFG.fb+"/escape2026/qs.json").then(r=>r.json()).then(d=>{RM=d||{}}).catch(()=>{});fetch(CFG.fb+"/escape2026/cfg.json").then(r=>r.json()).then(d=>{GC=d||{}}).catch(()=>{})}
+let PL={};const PK="escape2026-players";
+function playersObj(){if(CFG.fb)return PL||{};try{return JSON.parse(localStorage.getItem(PK))||{}}catch(e){return {}}}
+function playersAll(){return Object.values(playersObj())}
+function putPlayer(o){if(CFG.fb){PL[o.pid]=o;fetch(CFG.fb+"/escape2026/players/"+o.pid+".json",{method:"PUT",body:JSON.stringify(o)}).catch(()=>{})}else{const x=playersObj();x[o.pid]=o;try{localStorage.setItem(PK,JSON.stringify(x))}catch(e){}}}
+function clearPlayers(){if(CFG.fb){PL={};fetch(CFG.fb+"/escape2026/players.json",{method:"DELETE"}).catch(()=>{})}else{try{localStorage.removeItem(PK)}catch(e){}}}
+function report(){if(!S.name||!S.pid)return;putPlayer({pid:S.pid,name:S.name,n:nSolved(),L:letters().join(""),h:pens(),won:S.won||0,gid:S.gid||"",t:Date.now()})}
+function syncGame(){const c=gameCfg();if(c.id&&S.gid!==c.id){S=Object.assign(S,{solved:{},lock:{},open:{},order:[],hint:{},won:0,gid:c.id});save();if(S.name)report()}}
+function pull(){if(!CFG.fb)return;fetch(CFG.fb+"/escape2026/players.json").then(r=>r.json()).then(d=>{PL=d||{}}).catch(()=>{});fetch(CFG.fb+"/escape2026/qs.json").then(r=>r.json()).then(d=>{RM=d||{}}).catch(()=>{});fetch(CFG.fb+"/escape2026/cfg.json").then(r=>r.json()).then(d=>{GC=d||{}}).catch(()=>{})}
 pull();setInterval(pull,2000);
 if(!S.pid){S.pid=Math.random().toString(36).slice(2,9);save()}
 let qDraft="",roomKey=JSON.stringify(room());
@@ -248,19 +255,45 @@ function gameBlock(){const e=gameEnd();
  <button class="btn alt" id="stop" style="margin-top:10px">Arrêter et remettre à zéro</button>`}
 function clock2(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5);return h+" h "+String(Math.floor(ms%36e5/6e4)).padStart(2,"0")}
 function bindGame(){const g=document.getElementById("go"),p=document.getElementById("p15"),m=document.getElementById("m15"),st=document.getElementById("stop");
- if(g)g.onclick=()=>{const d=+document.getElementById("dur").value;setCfg({end:Date.now()+d*6e4});draw()};
- if(p)p.onclick=()=>{setCfg({end:gameEnd()+15*6e4});draw()};
- if(m)m.onclick=()=>{setCfg({end:gameEnd()-15*6e4});draw()};
- if(st)st.onclick=()=>{if(st.dataset.c){setCfg({});draw()}else{st.dataset.c=1;st.textContent="Sûre ? Toucher encore pour arrêter"}}}
+ if(g)g.onclick=()=>{const d=+document.getElementById("dur").value;setCfg(Object.assign({},gameCfg(),{end:Date.now()+d*6e4,id:Date.now().toString(36)}));draw()};
+ if(p)p.onclick=()=>{setCfg(Object.assign({},gameCfg(),{end:gameEnd()+15*6e4}));draw()};
+ if(m)m.onclick=()=>{setCfg(Object.assign({},gameCfg(),{end:gameEnd()-15*6e4}));draw()};
+ if(st)st.onclick=()=>{if(st.dataset.c){setCfg({host:gameCfg().host||Date.now()});clearPlayers();draw()}else{st.dataset.c=1;st.textContent="Sûre ? Toucher encore pour arrêter"}}}
 
-function playerURL(){return location.origin+location.pathname}
-function drawQR(id,size){const el=document.getElementById(id);if(!el)return;el.innerHTML="";try{new QRCode(el,{text:playerURL(),width:size,height:size,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.style.display="none"}}
+function baseURL(){return location.origin+location.pathname}
+function playerURL(){return baseURL()+"#jouer"}
+function hostURL(){return baseURL()+HOST}
+function drawQR(id,size,url){const el=document.getElementById(id);if(!el)return;el.innerHTML="";try{new QRCode(el,{text:url||playerURL(),width:size,height:size,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.style.display="none"}}
 function qrScreen(){app.innerHTML=`<div style="text-align:center;padding-top:4vh"><h1 style="font-size:clamp(48px,9vw,96px)">Escape 2026</h1><p style="font-size:clamp(18px,3vw,28px);margin:0 0 20px">Scanne pour jouer</p><div id="qrbig" style="display:inline-block;background:#fff;padding:18px;border-radius:20px"></div><p class="muted" style="margin-top:16px;word-break:break-all">${esc(playerURL())}</p></div>`;drawQR("qrbig",Math.min(420,Math.floor(Math.min(innerWidth,innerHeight)*0.55)))}
+
+function ranked(){const gid=gameCfg().id||"";return playersAll().filter(x=>!gid||x.gid===gid||!x.gid).sort((a,b)=>(a.won&&b.won)?a.won-b.won:a.won?-1:b.won?1:(b.n-a.n)||(a.t-b.t))}
+function pleft(x){const e=gameEnd();return e?e-(x.h||0)*PEN-Date.now():0}
+function suiviHTML(){const ps=ranked();if(!ps.length)return `<p class="small muted">Aucun joueur pour l'instant.</p>`;
+ return `<p class="small muted">${ps.length} joueur${ps.length>1?"s":""} · les 2 premiers évadés seront capitaines.</p><ol class="ql">${ps.map((x,i)=>{const w=x.won,r=pleft(x),cap=w&&i<2;
+  return `<li style="${cap?"border-color:var(--gold);box-shadow:0 0 12px #ffd36b55":""}"><span><b>${esc(x.name)}</b>${cap?` <span style="color:var(--gold)">· Capitaine</span>`:""}<br><span class="small muted">${x.n}/${N} épreuves · lettres : ${esc(x.L||"–")} · ${x.h||0} coup${(x.h||0)>1?"s":""} de pouce</span></span><b class="${w?"oui":r<=0&&gameEnd()?"non":"wait"}">${w?"Évadé à "+new Date(w).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):!gameEnd()?"En attente":r<=0?"Temps écoulé":"Reste "+clock2(r)}</b></li>`}).join("")}</ol>`}
+function tv(){const c=gameCfg(),ps=ranked(),e=c.end||0;
+ if(!c.host){app.innerHTML=`<div style="text-align:center;padding-top:3vh"><h1 style="font-size:clamp(44px,8vw,88px)">Escape 2026</h1><p style="font-size:clamp(17px,2.6vw,26px);margin:0 0 18px">Animatrice : scanne ce QR code avec ton téléphone pour ouvrir ton tableau de bord.</p><div id="qrh" style="display:inline-block;background:#fff;padding:16px;border-radius:20px"></div><p class="small muted" style="margin-top:22px"><a href="#jouer" style="color:var(--gold)">Je suis joueur : rejoindre la partie</a></p></div>`;drawQR("qrh",Math.min(360,Math.floor(Math.min(innerWidth,innerHeight)*0.5)),hostURL());return}
+ const wins=ps.filter(x=>x.won).slice(0,5);
+ app.innerHTML=`<div style="text-align:center;padding-top:2vh"><h1 style="font-size:clamp(44px,8vw,88px)">Escape 2026</h1>
+ ${e?`<p style="font-size:clamp(18px,2.6vw,26px);margin:0">Temps restant</p><div class="big" id="tvc" style="font-size:clamp(56px,11vw,120px)">${clock3(e-Date.now())}</div>`:`<p style="font-size:clamp(18px,3vw,30px);margin:0 0 14px">Scanne pour jouer</p>`}
+ <div id="qrp" style="display:inline-block;background:#fff;padding:${e?10:16}px;border-radius:18px"></div>
+ <p class="muted" style="margin:14px 0 4px">${ps.length} joueur${ps.length>1?"s":""} dans la partie</p>
+ <p style="max-width:900px;margin:0 auto">${ps.map(x=>`<span style="display:inline-block;margin:4px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid ${x.won?"var(--gold)":"var(--line)"}">${esc(x.name)}${x.won?" ✓":""}</span>`).join("")}</p>
+ ${wins.length?`<h2 style="margin-top:20px">Évadés</h2><p style="font-size:20px">${wins.map((x,i)=>`${i+1}. ${esc(x.name)}`).join(" · ")}</p>`:""}</div>`;
+ drawQR("qrp",e?140:Math.min(340,Math.floor(Math.min(innerWidth,innerHeight)*0.45)),playerURL())}
+function clock3(ms){ms=Math.max(0,ms);const s=Math.floor(ms/1e3);return Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+let tvKey="";
+setInterval(()=>{const h=location.hash;
+ if(h===HOST){const el=document.getElementById("suivi");if(el)el.innerHTML=suiviHTML();return}
+ if(h!=="#jouer"&&h!=="#qr"){const c=gameCfg(),k=JSON.stringify([c,ranked().map(x=>[x.name,!!x.won])]);const t=document.getElementById("tvc");if(t)t.textContent=clock3((c.end||0)-Date.now());if(k!==tvKey){tvKey=k;tv()}return}
+ if(h==="#jouer"&&S.name&&gameEnd()&&!S.won&&Date.now()-(window._rp||0)>30000){window._rp=Date.now();report()}},1000);
 function host(){
+ if(!gameCfg().host)setCfg(Object.assign({},gameCfg(),{host:Date.now()}));
  const r=room(),pend=r.qs.filter(q=>!q.a).sort((a,b)=>a.t-b.t),done=r.qs.filter(q=>q.a).sort((a,b)=>b.t-a.t),who=(EP.find(p=>p.q)||{a:[""]}).a[0],hasQ=EP.some(p=>p.q);
- app.innerHTML=`<div class="top"><div><b>Console animatrice</b></div><a href="#" id="hx" class="small" style="color:var(--gold)">Vue joueur</a></div>
+ app.innerHTML=`<div class="top"><div><b>Console animatrice</b></div><a href="#" id="hx" class="small" style="color:var(--gold)">Écran télé</a></div>
  <h2>Inviter les joueurs</h2><div style="text-align:center"><div id="qrsmall" style="display:inline-block;background:#fff;padding:12px;border-radius:16px"></div><p class="small muted" style="word-break:break-all">${esc(playerURL())}</p><a class="btn alt" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="#qr" target="_blank" rel="noopener">Afficher le QR code en grand (pour la télé)</a></div>
  <div style="margin-top:26px"></div>${gameBlock()}
+ <h2 style="margin-top:26px">Suivi des joueurs</h2><div id="suivi">${suiviHTML()}</div>
  ${hasQ?`<h2 style="margin-top:26px">Dans ma tête</h2><p class="small muted">La personne mystère : <b style="color:var(--gold)">${esc(who)}</b></p>
  <h3>À répondre (${pend.length})</h3>
  ${pend.length?pend.map(q=>`<div class="qh"><div class="small muted">${esc(q.name)} · ${new Date(q.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</div><p>${esc(q.q)}</p><div class="yn"><button class="btn" data-a="oui" data-id="${q.id}">Oui</button><button class="btn alt" data-a="non" data-id="${q.id}">Non</button></div></div>`).join(""):`<p class="small muted">Aucune question en attente.</p>`}
