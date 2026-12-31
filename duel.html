@@ -37,6 +37,13 @@ input[type=text]{width:100%;font-size:18px;padding:12px;border-radius:12px;borde
 .vfin{display:grid;grid-template-columns:1fr 1fr;gap:3vw;width:min(90vw,1000px)}.vfin .board{align-items:center;padding:2vh}.vfin b{font-size:clamp(30px,4.4vw,60px)}
 .vch{display:block;width:100%;margin-top:12px;padding:22px;border-radius:18px;border:3px solid var(--line);background:var(--deep);color:var(--ink);font-size:26px;font-weight:800}.vch.on{border-color:var(--ok);background:#5ef2c422}.vch.v.on{border-color:#ff5a5a;background:#ff5a5a22}
 .vsec{background:#fff6e6;color:#2a1240;border-radius:16px;padding:16px;text-align:center;margin:8px 0}.vsec b{font-size:22px}
+.eps{display:grid;gap:1.4vw;width:min(96vw,1400px);margin-top:2vh}
+.ep{background:#1c0f3d;border:2px solid var(--line);border-radius:22px;padding:1.6vh .8vw;display:flex;flex-direction:column;align-items:center;gap:.6vh;transition:transform .3s}
+.ep .ei{font-size:clamp(36px,6vh,70px);line-height:1;width:clamp(64px,11vh,120px);height:clamp(64px,11vh,120px);display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,#ffd36b55,#ff3d8b22 70%)}
+.ep b{font-size:clamp(18px,2.1vw,30px);text-align:center}.ep span{font-size:clamp(14px,1.6vw,20px);color:var(--mut);text-align:center}
+.ep.on{border-color:var(--gold);transform:scale(1.07);box-shadow:0 0 40px #ffd36b66;background:linear-gradient(160deg,#3a1d5e,#1c0f3d)}.ep.done{opacity:.4}
+.eph{background:var(--gold);color:#24062a;border-radius:99px;padding:6px 18px;font-weight:800;font-size:clamp(13px,1.5vw,20px);white-space:nowrap;animation:pop .8s infinite alternate}
+.epsm .ep{padding:1vh .8vw;gap:.3vh}.epsm .ei{width:8vh;height:8vh;font-size:4.6vh}
 </style>
 </head>
 <body>
@@ -156,6 +163,14 @@ function btAudio(){const st=get(),b=st.bt||{};if(location.hash===HOST||location.
  if(st.view!=="bt"||!b.play||b.rev){if(!AUD.paused)AUD.pause();return}
  if(b.play===btPlayed)return;btPlayed=b.play;btT0=Date.now();btOk=null;const s=btSong(b);
  btFind(s[0],s[1]).then(r=>{if(btPlayed!==b.play)return;if(!r){btOk=false;draw();return}btOk=true;AUD.src=r.url;AUD.currentTime=0;AUD.play().catch(()=>{window._unl=false;draw()});draw()})}
+/* ===== CONTENU : programme des épreuves ===== */
+const EPS=[
+ {n:"Le petit bac",i:"🎰",j:"1 joueur"},
+ {n:"Pictionary",i:"🎨",j:"2 joueurs"},
+ {n:"Le top 5",i:"🏆",j:"1 joueur"},
+ {n:"Blind test",i:"🎵",j:"1 joueur par catégorie, 6 en tout"},
+ {n:"La cagnotte",i:"💼",j:"2 joueurs"}
+];
 /* ===== CONTENU : Pictionary ===== */
 const FILMS=["Titanic","Le Roi Lion","Harry Potter","La Reine des neiges","Jurassic Park","Shrek","Toy Story","Avatar","Le Seigneur des anneaux","Star Wars","Spider-Man","Batman","Cendrillon","Les Dents de la mer","King Kong","Pirates des Caraïbes","Ratatouille","Le Monde de Nemo","Retour vers le futur","E.T.","SOS Fantômes","Aladdin","La Belle et la Bête","Le Livre de la jungle","Cars","Là-haut","Astérix et Obélix","Bienvenue chez les Ch'tis","Les Visiteurs","Squid Game","Stranger Things","La Casa de papel","Friends","Game of Thrones","Mercredi","Bob l'éponge","Les Simpson"]; // durée du défilement (ms)
 
@@ -191,16 +206,20 @@ function tv(){const st=get();
 
  else if(st.view==="picto"){const p=st.picto||{};body=`<h1 class="grad" style="font-size:clamp(34px,5vw,64px)">Pictionary</h1>
    <div class="boards">${["a","b"].map((sd,i)=>`<div class="board ${i?"bB":"bA"}"><div class="bt">${esc(st.teams[i].n)}</div><div class="bc"><canvas id="cv-${sd}"></canvas>${p.on?"":`<div class="bq"><div id="q-${sd}" style="background:#fff;padding:8px;border-radius:12px"></div><p>Dessinateur de ${esc(st.teams[i].n)} : scanne ce QR code</p></div>`}</div></div>`).join("")}</div>
-   <p class="cons muted">${p.on?"Devinez le film dessiné par votre coéquipier !":"Les dessinateurs scannent le QR code de leur équipe."}</p>`}
+   <p class="cons muted">${p.on?"Seul le devineur de chaque équipe peut répondre !":"2 joueurs par équipe : un dessinateur, qui scanne le QR code, et un devineur."}</p>`}
 
  else if(st.view==="top"){const tp=st.top||{},q=TOPS[(tp.q||0)%TOPS.length],rv=tp.rv||[];body=`<h1 class="grad" style="font-size:clamp(34px,5vw,64px)">Le top 5</h1>
    ${tp.on?`<p class="topq">${esc(q[0])}</p><div class="tops">${q[1].map((a,i)=>{const r=rv[i];return `<div class="trow ${r===0?"rA":r===1?"rB":r===2?"rN":""}"><span class="tn">${i+1}</span><span class="ta">${r!=null?esc(a):"?"}</span><span class="tp">${5-i} pt${i<4?"s":""}</span></div>`}).join("")}</div>
    <p class="cons" id="turn">${rv.filter(x=>x!=null).length===5?"Classement terminé !":`À <b style="color:${tp.turn?"var(--blue)":"var(--pink)"}">${esc(st.teams[tp.turn||0].n)}</b> de répondre`}${tp.x?` <span class="xx">✗</span>`:""}</p>`:`<p class="cons muted">Un joueur par équipe. Trouvez le classement : la 1re place vaut 5 points, la 5e vaut 1 point.</p>${tp.draw?`<p class="cons">Tirage au sort… <b class="grad" style="font-size:1.4em">${esc(st.teams[tp.first||0].n)}</b> commence !</p>`:""}`}`}
+ else if(st.view==="bt"&&(!st.bt||st.bt.intro)){body=`<h1 class="grad" style="font-size:clamp(34px,5vw,64px);margin:0">Blind test</h1><p class="cons" style="margin:0 0 2vh">6 catégories : chaque équipe envoie un joueur différent pour chacune. Mettez-vous d'accord !</p><div class="eps epsm" style="grid-template-columns:repeat(3,1fr)">${BT.map((c,i)=>`<div class="ep"><div class="ei">${["🕺","💿","📀","🎧","🔊","🇫🇷"][i]||"🎵"}</div><b>${esc(c[0])}</b><span>${c[1].length} chansons</span></div>`).join("")}</div>`}
  else if(st.view==="bt"){const b=st.bt||{},c=BT[(b.c||0)%BT.length],sg=btSong(b),n=(b.i||0)%c[1].length;body=`<h1 class="grad" style="font-size:clamp(34px,5vw,64px)">Blind test</h1>
    <p class="topq" style="margin:0">${esc(c[0])} <span class="muted" style="font-size:.6em">· chanson ${n+1} sur ${c[1].length}</span></p>
    ${b.rev?`<div class="btrv" style="border-color:${b.w===0?"var(--pink)":b.w===1?"var(--blue)":"transparent"}"><img id="btart" alt=""><div><b>${esc(sg[1])}</b><span>${esc(sg[0])}</span>${b.w===0||b.w===1?`<p style="margin:8px 0 0;font-weight:800;color:${b.w?"#2f6fc0":"#d41f6c"}">Point pour ${esc(st.teams[b.w].n)} !</p>`:""}</div></div>`
    :b.play?`<div class="bteq">${"<i></i>".repeat(9)}</div><div class="btcd" id="btcd">30</div><p class="cons" id="btmsg">Le premier qui trouve le titre ou l'artiste marque le point !</p>`
    :`<p class="cons">Chaque équipe envoie son joueur pour la catégorie <b class="grad">${esc(c[0])}</b>.</p><p class="cons muted">Prêts ? L'extrait arrive…</p>`}`}
+ else if(st.view==="prog"){const g=st.prog||{},on=g.on!=null?g.on:-1,dn=g.done||[];body=`<h1 class="grad" style="font-size:clamp(34px,5vw,64px);margin:0">Les épreuves</h1>
+   <p class="cons" style="margin:0">${on>=0?`Prochaine épreuve : <b class="grad">${esc(EPS[on].n)}</b>`:"Capitaines, préparez vos joueurs !"}</p>
+   <div class="eps" style="grid-template-columns:repeat(${EPS.length<=5?EPS.length:Math.ceil(EPS.length/2)},1fr)">${EPS.map((e,i)=>`<div class="ep ${i===on?"on":""} ${dn.includes(i)&&i!==on?"done":""}"><div class="ei">${e.i}</div><b>${esc(e.n)}</b><span>👤 ${esc(e.j)}</span>${i===on?`<div class="eph">Qui envoyez-vous ?</div>`:""}</div>`).join("")}</div>`}
  else if(st.view==="val")body=valTV(st);
  else body=`<h1 class="grad" style="font-size:clamp(56px,11vw,140px)">Le Grand Duel</h1><p class="cons muted">Que la meilleure équipe gagne !</p>`;
  app.innerHTML=`<div class="tv"><main>${body}</main>${scoreBar(st)}</div>`;
@@ -358,7 +377,7 @@ setInterval(valTick,250);
 setInterval(()=>{if(location.hash===HOST&&get().view==="val"&&(get().val||{}).ph==="fin"){const e=document.getElementById("vstat"),v=get().val,t=get().teams;if(!e)return;const ca=vChosen(v,"a"),cb=vChosen(v,"b"),h=`${esc(t[0].n)} : ${ca?"a choisi ✓":"en attente…"}<br>${esc(t[1].n)} : ${cb?"a choisi ✓":"en attente…"}`;if(e.innerHTML!==h){e.innerHTML=h;const b=document.getElementById("vrev");if(b)b.disabled=!(ca&&cb)}}},500);
 /* ===== CONSOLE ===== */
 function btCon(st){const b=st.bt||{},t=st.teams,c=BT[(b.c||0)%BT.length],sg=btSong(b),n=(b.i||0)%c[1].length,last=n===c[1].length-1;
- return `<div class="box"><h3>Blind test</h3><p class="small muted">Catégorie :</p><div class="tabs">${BT.map((x,i)=>`<button data-bc="${i}" class="${(b.c||0)%BT.length===i?"on":""}">${esc(x[0])}</button>`).join("")}</div>
+ return `<div class="box"><h3>Blind test</h3><button class="btn alt" id="bintro" style="margin:0 0 10px">${b.intro||!st.bt?"Les catégories sont affichées sur la télé":"Afficher toutes les catégories sur la télé"}</button><p class="small muted">Choisis la catégorie pour commencer :</p><div class="tabs">${BT.map((x,i)=>`<button data-bc="${i}" class="${(b.c||0)%BT.length===i?"on":""}">${esc(x[0])}</button>`).join("")}</div>
  <p class="small muted" style="margin-top:12px">Chanson ${n+1} sur ${c[1].length} :</p><div class="res" style="grid-template-columns:1fr"><b style="font-size:22px">${esc(sg[1])}</b><span>${esc(sg[0])}</span><span class="small" id="btst">Recherche de l'extrait…</span></div>
  ${b.rev?``:`<button class="btn" id="bplay">${b.play?"Relancer l'extrait":"Lancer l'extrait"}</button>`}
  ${b.play&&!b.rev?`<div class="row2" style="margin-top:6px"><button class="btn" data-bw="0">${esc(t[0].n)} a trouvé</button><button class="btn" data-bw="1">${esc(t[1].n)} a trouvé</button></div><button class="btn alt" id="bnone">Personne : révéler</button>`:""}
@@ -366,7 +385,8 @@ function btCon(st){const b=st.bt||{},t=st.teams,c=BT[(b.c||0)%BT.length],sg=btSo
 function bindBt(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};const st=get(),b=st.bt||{};
  const sg=btSong(b);btFind(sg[0],sg[1]).then(r=>{const e=document.getElementById("btst");if(e)e.textContent=r?"Extrait prêt ✓":"Extrait introuvable ✗ (passe à la suivante)"});
  app.querySelectorAll("[data-bc]").forEach(x=>x.onclick=()=>{const s=get();s.bt={c:+x.dataset.bc,i:0,play:0,rev:false};put(s)});
- on("bplay",()=>{const s=get();s.bt=Object.assign({c:0,i:0},s.bt,{play:Date.now(),rev:false,w:null});put(s)});
+ on("bintro",()=>{const s=get();s.bt=Object.assign({c:0,i:0,play:0,rev:false},s.bt,{intro:true,play:0});put(s)});
+ on("bplay",()=>{const s=get();s.bt=Object.assign({c:0,i:0},s.bt,{play:Date.now(),rev:false,w:null,intro:false});put(s)});
  app.querySelectorAll("[data-bw]").forEach(x=>x.onclick=()=>{const s=get(),w=+x.dataset.bw;s.teams[w].s++;s.bt=Object.assign({},s.bt,{rev:true,w});put(s)});
  on("bnone",()=>{const s=get();s.bt=Object.assign({},s.bt,{rev:true,w:-1});put(s)});
  on("bnext",()=>{const s=get(),o=s.bt||{},c=BT[(o.c||0)%BT.length],n=(o.i||0)%c[1].length;s.bt=n===c[1].length-1?{c:((o.c||0)+1)%BT.length,i:0,play:0,rev:false}:{c:o.c||0,i:n+1,play:0,rev:false};put(s)});
@@ -379,7 +399,9 @@ function con(){const st=get();if(!st.host){st.host=Date.now();put(st);return}
  <div style="display:flex;justify-content:space-between;align-items:center"><b>Console animatrice</b><a href="#" id="tvl" class="small" style="color:var(--gold)">Écran télé</a></div>
  <h1 class="grad">Le Grand Duel</h1>
  <div class="row2">${t.map((x,i)=>`<div class="sc ${i?"tB":"tA"}"><span>${esc(x.n)}</span><b>${x.s}</b><div class="pm"><button class="minus" data-m="${i}" aria-label="Retirer un point">−1</button><button class="plus" data-p="${i}">+1 point</button></div></div>`).join("")}</div>
- <div class="box"><h3>À la télé</h3><div class="tabs"><button data-v="accueil" class="${st.view==="accueil"?"on":""}">Accueil et scores</button><button data-v="bac" class="${st.view==="bac"?"on":""}">Le petit bac</button><button data-v="picto" class="${st.view==="picto"?"on":""}">Pictionary</button><button data-v="top" class="${st.view==="top"?"on":""}">Le top 5</button><button data-v="bt" class="${st.view==="bt"?"on":""}">Blind test</button><button data-v="val" class="${st.view==="val"?"on":""}">La cagnotte</button></div></div>
+ <div class="box"><h3>À la télé</h3><div class="tabs"><button data-v="prog" class="${st.view==="prog"?"on":""}">Les épreuves</button><button data-v="accueil" class="${st.view==="accueil"?"on":""}">Accueil et scores</button><button data-v="bac" class="${st.view==="bac"?"on":""}">Le petit bac</button><button data-v="picto" class="${st.view==="picto"?"on":""}">Pictionary</button><button data-v="top" class="${st.view==="top"?"on":""}">Le top 5</button><button data-v="bt" class="${st.view==="bt"?"on":""}">Blind test</button><button data-v="val" class="${st.view==="val"?"on":""}">La cagnotte</button></div></div>
+
+ ${st.view==="prog"?`<div class="box"><h3>Les épreuves</h3><p class="small muted">Touche l'épreuve qui arrive : elle s'illumine sur la télé avec « Qui envoyez-vous ? ». Elle se grise une fois jouée.</p>${EPS.map((e,i)=>`<button class="trc ${(st.prog||{}).on===i?"rA":""}" data-eo="${i}"><span>${e.i} ${esc(e.n)}</span><span class="small muted">${esc(e.j)}</span></button>`).join("")}<button class="btn alt" id="eoff">Aucune en surbrillance</button></div>`:""}
  ${st.view==="top"?topCon(st):""}
  ${st.view==="bt"?btCon(st):""}
  ${st.view==="val"?valCon(st):""}
@@ -397,6 +419,8 @@ function con(){const st=get();if(!st.host){st.host=Date.now();put(st);return}
  app.querySelectorAll("[data-v]").forEach(x=>x.onclick=()=>{const s=get();s.view=x.dataset.v;put(s)});
  const sp=document.getElementById("spin");if(sp)sp.onclick=()=>{const s=get(),prev=s.bac||{};let L,C;do{L=pick(LETTRES);C=pick(CATS)}while(L===prev.L&&C===prev.C);s.bac={t0:Date.now()+400,L,C};put(s);setTimeout(draw,SPIN+500)};
  bindTop();
+ app.querySelectorAll("[data-eo]").forEach(x=>x.onclick=()=>{const s=get(),g=s.prog||{},i=+x.dataset.eo,dn=(g.done||[]).slice();if(g.on!=null&&g.on>=0&&!dn.includes(g.on))dn.push(g.on);s.prog={on:i,done:dn.filter(d=>d!==i)};put(s)});
+ {const e=document.getElementById("eoff");if(e)e.onclick=()=>{const s=get(),g=s.prog||{},dn=(g.done||[]).slice();if(g.on!=null&&g.on>=0&&!dn.includes(g.on))dn.push(g.on);s.prog={on:-1,done:dn};put(s)}}
  if(st.view==="bt")bindBt();
  if(st.view==="val")bindVal();
  const nextFilm=s=>{s.picto.i=(s.picto.i||0)+1;s.picto.r=(s.picto.r||0)+1;clearSide("a");clearSide("b")};
